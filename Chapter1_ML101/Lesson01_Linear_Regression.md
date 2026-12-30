@@ -172,3 +172,12 @@ But suppose you don't know the rules. Instead you have thousands of examples whe
 - The model discovers a useful mapping from inputs to outcomes.
 
 <img width="1000" src="https://github.com/user-attachments/assets/6e9c301e-1bcf-440b-8d5c-79fa3f1785a8" />
+
+Here's the mental model I want you to carry through the entire course:
+- ML is fundamentally: Use historical examples to find a function that generalizes to examples you haven't seen yet.
+- The last part — “you haven't seen yet” — is crucial
+- Because I can build a model that perfectly predicts my training dataset: `Training accuracy = 100% 🎉` and is absolutely terrible on new users.
+- That's **overfitting**, and it leads to one of the central ideas in ML:
+  - We don't actually care how well the model explains the past.
+  - We care how well it predicts the future. 💡
+
