@@ -1,4 +1,4 @@
-# Lesson 1: Linear Regression, Logistic Regression & Classification
+# Linear Regression, Logistic Regression & Classification
 
 ## 1. Start with the prediction problem
 
