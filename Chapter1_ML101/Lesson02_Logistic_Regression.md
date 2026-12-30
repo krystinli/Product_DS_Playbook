@@ -11,9 +11,7 @@ $$
 p=P(Y=1\mid X=x)=\frac{1}{1+e^{-z}}
 $$
 
-Here $z$ is the linear score, $p$ is the predicted probability of the positive outcome, $Y$ is the binary target, $X$ is the feature, and $e$ is Euler's number.
-
-The sigmoid maps every finite real-valued score to a probability strictly between zero and one.
+Here $z$ is the linear score, $p$ is the predicted probability of the positive outcome, $Y$ is the binary target, $X$ is the feature, and $e$ is Euler's number. The sigmoid maps every finite real-valued score to a probability strictly between zero and one.
 
 ~~~mermaid
 graph LR
