@@ -126,19 +126,13 @@ $$
 \mathrm{SSE}=2^2+(-3)^2+1^2=14
 $$
 
-OLS searches for the parameters that produce the smallest possible SSE.
+OLS searches for the parameters that produce the smallest possible SSE. The solid line minimizes squared residuals for these observations:
 
 <img src="assets/linear_regression_ols.svg" width="500" alt="OLS fitted line compared with an alternative line using synthetic observations">
+<img width="600" src="https://github.com/user-attachments/assets/16f43d98-2fcb-452e-95c4-7a8e61efb813" />
 
-The solid line minimizes squared residuals for these observations. If the training observations change, the optimal intercept and slope may change as well.
-
-### 3.5 From simple to multiple linear regression
-
-In practice, a numerical outcome rarely depends on just one variable.
-
-Tomorrow's stock price may be associated with today's stock price, trading volume, recent market returns and other information available at prediction time.
-
-We can extend simple linear regression to incorporate multiple features.
+### Multiple Linear Regression
+In practice, a numerical outcome rarely depends on just one variable. Tomorrow's stock price may be associated with today's stock price, trading volume, recent market returns and other information available at prediction time. We can extend simple linear regression to incorporate multiple features.
 
 $$
 \boxed{
@@ -167,7 +161,7 @@ Linear regression is often a useful starting point because it is relatively simp
 
 However, fitting historical data well does not guarantee accurate future predictions. In particular, stock price prediction requires chronological validation, careful handling of data leakage and comparison against a naive baseline, such as predicting tomorrow's price to equal today's price.
 
-### 3.7 Key concepts to remember
+### Key concepts to remember 🔑
 
 | Concept | Key takeaway |
 |---|---|
