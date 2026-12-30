@@ -30,6 +30,7 @@ Now that we understand how a business question shapes a modeling problem, let's 
 | Will a new customer make a purchase within 7 days? | Yes or no | Binary classification |
 | Which subscription plan will a customer choose? | Basic, Plus, Premium | Multiclass classification |
 
+<br />
 <img width="800" src="https://github.com/user-attachments/assets/029f8308-4a2d-4f6c-a64f-ce6130e45adf" />
 
 **Supervised learning** is a branch of machine learning in which a model **learns from historical data with known outcomes**. It is learning from giving the "right ansnwers". The goals is to learn a general rule or function that maps inputs to outputs. The function is general enough and we try to minimize some err metrics on a held-out dataset. Depending on the nature of the target variable, supervised learning can be broadly divided into 2 common tasks:
