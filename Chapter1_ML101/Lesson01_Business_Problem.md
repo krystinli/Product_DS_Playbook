@@ -6,7 +6,8 @@ When facing a modeling problem, a Data Scientist should not immediately jump int
 
 **What business problem are we trying to solve, and what decision are we trying to make?**
 
-<!-- Illustration: assets/business_problem_to_model.png (pending upload) -->
+<img width="1942" height="809" alt="image" src="https://github.com/user-attachments/assets/08ec50b9-2500-440f-a239-3b0208499625" />
+
 
 Consider a simple example where we want to use historical stock market data to inform an investment decision. Depending on how we formulate the problem, we may arrive at very different modeling approaches.
 
