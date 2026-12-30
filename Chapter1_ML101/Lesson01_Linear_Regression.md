@@ -141,25 +141,9 @@ $$
 $$
 
 <img src="assets/multiple_linear_regression.svg" width="500" alt="Multiple input features feeding into linear regression to produce one numerical prediction">
+<img width="800" src="https://github.com/user-attachments/assets/f53b1718-1963-43fc-b00d-51ebe3d09f80" />
 
-Here, $p$ represents the number of features, and each feature has its own regression coefficient.
-
-Each coefficient represents the change in the predicted outcome for a one-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
-
-### 3.6 Linear regression in Product Data Science
-
-Beyond stock price prediction, linear regression has many practical applications in technology companies.
-
-| Business problem | Input features | Target variable |
-|---|---|---|
-| Rideshare demand forecasting | Historical demand, weather, holidays | Daily ride volume |
-| Social media engagement | Historical activity, content consumption | Watch time |
-| Customer value prediction | Purchase history, tenure, frequency | Future customer spending |
-| Marketing forecasting | Historical spending, seasonality | Revenue |
-
-Linear regression is often a useful starting point because it is relatively simple, interpretable and computationally efficient. It can also serve as a baseline against which more complex models are evaluated.
-
-However, fitting historical data well does not guarantee accurate future predictions. In particular, stock price prediction requires chronological validation, careful handling of data leakage and comparison against a naive baseline, such as predicting tomorrow's price to equal today's price.
+Here, $p$ represents the number of features, and each feature has its own regression coefficient. Each coefficient represents the change in the predicted outcome for a 1-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
 
 ### Key concepts to remember 🔑
 
@@ -171,3 +155,5 @@ However, fitting historical data well does not guarantee accurate future predict
 | Residual | Difference between actual and predicted values |
 | OLS | Minimizes the sum of squared residuals |
 | Multiple linear regression | Extends the model to multiple features |
+
+Linear regression is often a useful starting point because it is relatively simple, interpretable and computationally efficient. It can also serve as a baseline against which more complex models are evaluated. However, fitting historical data well does not guarantee accurate future predictions. In particular, stock price prediction requires chronological validation, careful handling of data leakage and comparison against a naive baseline, such as predicting tomorrow's price to equal today's price.
