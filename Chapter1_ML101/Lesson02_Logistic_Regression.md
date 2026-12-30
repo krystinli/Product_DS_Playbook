@@ -45,16 +45,13 @@ $$
 The model estimates a 73.1% probability of activation, not a guarantee that activation will occur.
 
 ### Why is it called logistic regression?
-
 Although it is commonly used for classification, it models the **log-odds** of the positive outcome as a linear function of the features:
 
 $$
 \ln\left(\frac{p}{1-p}\right)=\beta_0+\beta_1x
 $$
 
-The ratio $p/(1-p)$ is the odds, and $\ln$ is the natural logarithm. For example, a probability of 80% corresponds to odds of 4 and log-odds of $\ln(4)\approx1.386$.
-
-Logistic regression is typically fitted by maximum likelihood, equivalently minimizing binary cross-entropy, rather than ordinary least squares.
+The ratio $p/(1-p)$ is the odds, and $\ln$ is the natural logarithm. For example, a probability of 80% corresponds to odds of 4 and log-odds of $\ln(4)\approx1.386$. Logistic regression is typically fitted by maximum likelihood, equivalently minimizing binary cross-entropy, rather than ordinary least squares.
 
 ## Compare the 3 concepts
 | Dimension | Linear regression | Logistic regression | Classification |
