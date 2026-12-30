@@ -12,4 +12,9 @@ The goal is to learn, consolidate knowledge, and share practical insights with o
 
 ## 🚧 Project Status
 
-This is a living playbook under active development. Educational materials, practical examples, and hands-on exercises will be added incrementally.
+This is a living playbook under active development. New lessons will be added incrementally.
+
+### [Chapter 1: Machine Learning 101](Chapter1_ML101/)
+
+- [Lesson 1: Linear Regression](Chapter1_ML101/Lesson01_Linear_Regression.md)
+- [Lesson 2: Logistic Regression](Chapter1_ML101/Lesson02_Logistic_Regression.md)
