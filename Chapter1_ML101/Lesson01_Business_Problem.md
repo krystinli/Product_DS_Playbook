@@ -4,7 +4,7 @@
 ML is the science of making computers learn without programming them explicitly. For example, Netflix recommendation system predicts user's preference for movies based on past ratings. When facing a modelling problem, a DS should not immediately jump into choosing an algorithm. Instead, the first question should always be:
 
 **Q: What business problem are we trying to solve, and what decision are we trying to make?**
-<img width="1942" height="809" alt="image" src="https://github.com/user-attachments/assets/08ec50b9-2500-440f-a239-3b0208499625" />
+<img width="1700" src="https://github.com/user-attachments/assets/08ec50b9-2500-440f-a239-3b0208499625" />
 
 Consider a simple example where we want to use historical stock market data to inform an investment decision. Depending on how we formulate the problem, we may arrive at very different modeling approaches.
 
