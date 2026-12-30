@@ -24,15 +24,13 @@ This is why **problem formulation comes before model selection**. Understanding 
 ## 2. Supervised Learning: Regression vs. Classification
 Now that we understand how a business question shapes a modeling problem, let's explore 2 fundamental types of supervised learning: **regression vs. classification**:
 
-<img src="assets/supervised_learning_tree.svg"
-     width="500"
-     alt="Supervised Learning Tree">
+<img width="1000" src="https://github.com/user-attachments/assets/029f8308-4a2d-4f6c-a64f-ce6130e45adf" />
 
 **Supervised learning** is a branch of machine learning in which a model **learns from historical data with known outcomes**. It is learning from giving the "right ansnwers". The goals is to learn a general rule or function that maps inputs to outputs. The function is general enough and we try to minimize some err metrics on a held-out dataset. Depending on the nature of the target variable, supervised learning can be broadly divided into 2 common tasks:
 
 - **Regression:** Predict a numerical outcome, such as tomorrow's stock price.
 - **Classification:** Predict a categorical outcome, such as whether tomorrow's stock price will rise.
-- Others: support vecotr machines, neural networks, decision trees, random forests, and gradient boosted machines
+- Others: SVM, neural networks, decision trees, random forests, and gradient boosted machines
 
 An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction** (function). Despite its name, logistic regression is commonly used for classification.
 
