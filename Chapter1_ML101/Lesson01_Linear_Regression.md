@@ -140,8 +140,8 @@ $$
 }
 $$
 
+<img width="700" src="https://github.com/user-attachments/assets/f53b1718-1963-43fc-b00d-51ebe3d09f80" />
 <img src="assets/multiple_linear_regression.svg" width="500" alt="Multiple input features feeding into linear regression to produce one numerical prediction">
-<img width="800" src="https://github.com/user-attachments/assets/f53b1718-1963-43fc-b00d-51ebe3d09f80" />
 
 Here, $p$ represents the number of features, and each feature has its own regression coefficient. Each coefficient represents the change in the predicted outcome for a 1-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
 
