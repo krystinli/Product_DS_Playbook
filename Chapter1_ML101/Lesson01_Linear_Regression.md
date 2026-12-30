@@ -28,10 +28,11 @@ Now that we understand how a business question shapes a modeling problem, let's 
      width="500"
      alt="Supervised Learning Tree">
 
-Supervised learning is a branch of machine learning in which a model **learns from historical data with known outcomes**. Depending on the nature of the target variable, supervised learning can be broadly divided into 2 common tasks:
+**Supervised learning** is a branch of machine learning in which a model **learns from historical data with known outcomes**. It is learning from giving the "right ansnwers". The goals is to learn a general rule or function that maps inputs to outputs. The function is general enough and we try to minimize some err metrics on a held-out dataset. Depending on the nature of the target variable, supervised learning can be broadly divided into 2 common tasks:
 
 - **Regression:** Predict a numerical outcome, such as tomorrow's stock price.
 - **Classification:** Predict a categorical outcome, such as whether tomorrow's stock price will rise.
+- Others: support vecotr machines, neural networks, decision trees, random forests, and gradient boosted machines
 
 An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction** (function). Despite its name, logistic regression is commonly used for classification.
 
