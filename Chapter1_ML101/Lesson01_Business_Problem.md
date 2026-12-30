@@ -24,26 +24,23 @@ This is why **problem formulation comes before model selection**. Understanding 
 <br />
 
 ### 2. Supervised Learning: Regression vs. Classification
-Now that we understand how a business question shapes a modeling problem, let's explore 2 fundamental types of supervised learning: **regression vs. classification**.
+Now that we understand how a business question shapes a modeling problem, let's explore 2 fundamental types of supervised learning: **regression vs. classification**:
 
 <img src="assets/supervised_learning_tree.svg"
      width="500"
      alt="Supervised Learning Tree">
 
-Supervised learning is a branch of machine learning in which a model learns from historical data with known outcomes.
-
-Depending on the nature of the target variable, supervised learning can be broadly divided into two common tasks:
+Supervised learning is a branch of machine learning in which a model **learns from historical data with known outcomes**. Depending on the nature of the target variable, supervised learning can be broadly divided into 2 common tasks:
 
 - **Regression:** Predict a numerical outcome, such as tomorrow's stock price.
 - **Classification:** Predict a categorical outcome, such as whether tomorrow's stock price will rise.
 
-An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction**.
+An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction**. Despite its name, logistic regression is commonly used for classification.
 
-Despite its name, logistic regression is commonly used for classification.
+<br />
+<br />
 
-This distinction will become clearer as we explore the mathematical relationship between the two algorithms.
-
-## 3. Linear Regression: Predicting a Number
+### 3. Linear Regression: Predicting a Number
 
 In the previous section, we learned that regression is a supervised learning task where the target variable is numerical. Linear regression is one of the simplest and most fundamental models for solving this type of problem.
 
