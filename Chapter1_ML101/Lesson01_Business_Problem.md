@@ -1,6 +1,4 @@
-# Lesson 1: Linear Regression
-
-### 1. Start with the Business Problem
+## 1. Start with the Business Problem
 ML is the science of making computers learn without programming them explicitly. For example, Netflix recommendation system predicts user's preference for movies based on past ratings. When facing a modelling problem, a DS should not immediately jump into choosing an algorithm. Instead, the first question should always be:
 
 **Q: What business problem are we trying to solve, and what decision are we trying to make?**
@@ -18,12 +16,10 @@ Notice that all three questions originate from the same business context, potent
 
 This is why **problem formulation comes before model selection**. Understanding the desired outcome helps us determine the target variable, select an appropriate algorithm, define evaluation metrics, and ultimately assess whether the model creates business value. The most sophisticated model is not necessarily the most valuable one. A good model addresses the right problem and helps people make better decisions.
 
-<img width="700" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" />
+<img width="700" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" /> <br />
 
-<br />
-<br />
 
-### 2. Supervised Learning: Regression vs. Classification
+## 2. Supervised Learning: Regression vs. Classification
 Now that we understand how a business question shapes a modeling problem, let's explore 2 fundamental types of supervised learning: **regression vs. classification**:
 
 <img src="assets/supervised_learning_tree.svg"
@@ -37,17 +33,13 @@ Supervised learning is a branch of machine learning in which a model **learns fr
 
 An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction** (function). Despite its name, logistic regression is commonly used for classification.
 
-<img width="700" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" />
+<img width="700" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" /> <br />
 
-<br />
-<br />
 
-### 3. Linear Regression: Predicting a Number
-
+## 3. Linear Regression: Predicting a Number
 In the previous section, we learned that regression is a supervised learning task where the target variable is numerical. Linear regression is one of the simplest and most fundamental models for solving this type of problem.
 
-#### Intuition 
-
+### Intuition 
 Continuing with our stock market example, suppose we want to predict tomorrow's closing stock price based on today's closing price. We collect historical observations, where each observation contains today's stock price and the following trading day's stock price. The objective of linear regression is to find a straight line that best captures the relationship between these 2 variables:
 
 <img width="600" src="https://github.com/user-attachments/assets/2dba893f-794e-404c-b6fc-e6ac44636594" />
@@ -82,8 +74,7 @@ $$
 
 The model predicts a closing price of $109.
 
-#### Q:How does the model learn?
-
+### Q:How does the model learn?
 So far, we have assumed that we already know the intercept and slope. In reality, these parameters are unknown and must be estimated from historical data. There are infinitely many possible straight lines. How do we determine which one best represents our observations?
 
 First, we introduce the concept of a **residual** — the difference between an observed value and its predicted value.
@@ -96,7 +87,7 @@ $$
 
 A positive residual means the model underestimated the outcome. A negative residual means it overestimated the outcome. We want to find a line that minimizes these prediction errors across our training observations.
 
-#### The objective function: Ordinary Least Squares
+### The objective function: Ordinary Least Squares 
 The most common method for fitting linear regression is **Ordinary Least Squares (OLS)**. OLS finds the intercept and slope that minimize the sum of squared residuals.
 
 $$
