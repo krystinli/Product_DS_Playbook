@@ -20,6 +20,8 @@ This is why **problem formulation comes before model selection**. Understanding 
 
 <img width="1100" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" />
 
+<br />
+
 ### 2. Supervised Learning: Regression vs. Classification
 
 Now that we understand how a business question shapes a modeling problem, let's explore two fundamental types of supervised learning: **regression and classification**.
