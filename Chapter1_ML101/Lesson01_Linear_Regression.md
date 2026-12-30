@@ -156,3 +156,16 @@ Here, $p$ represents the number of features, and each feature has its own regres
 | Multiple linear regression | Extends the model to multiple features |
 
 Linear regression is often a useful starting point because it is relatively simple, interpretable and computationally efficient. It can also serve as a baseline against which more complex models are evaluated. However, fitting historical data well does not guarantee accurate future predictions. In particular, stock price prediction requires chronological validation, careful handling of data leakage and comparison against a naive baseline, such as predicting tomorrow's price to equal today's price.
+
+### Traditional programming vs ML
+- Traditional programming looks like:
+  - `DATA + RULES -> PROGRAM -> ANSWER`
+- You explicitly write the rules like:
+  - if push_permission == 1: score += 10;
+  - if platform == "iOS": score += 5
+
+But suppose you don't know the rules. Instead you have thousands of examples where you know what happened.
+- ML flips the problem: `DATA + ANSWERS -> LEARNING ALGORITHM -> RULES`
+- The model discovers a useful mapping from inputs to outcomes.
+
+<img width="1000" src="https://github.com/user-attachments/assets/6e9c301e-1bcf-440b-8d5c-79fa3f1785a8" />
