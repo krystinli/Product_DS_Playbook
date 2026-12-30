@@ -35,7 +35,10 @@ Supervised learning is a branch of machine learning in which a model **learns fr
 - **Regression:** Predict a numerical outcome, such as tomorrow's stock price.
 - **Classification:** Predict a categorical outcome, such as whether tomorrow's stock price will rise.
 
-An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction**. Despite its name, logistic regression is commonly used for classification.
+An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction** (function). Despite its name, logistic regression is commonly used for classification.
+
+<img width="1500" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" />
+
 
 <br />
 <br />
