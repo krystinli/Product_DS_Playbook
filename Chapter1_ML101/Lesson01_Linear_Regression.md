@@ -87,6 +87,7 @@ $$
 e_i=y_i-\hat{y}_i
 $$
 
+<img width="500" src="https://github.com/user-attachments/assets/2001ba40-8861-47c4-81dc-9070ab5b10a7" />
 <img src="assets/linear_regression_residuals.svg" width="500" alt="Observed values, fitted predictions and vertical residuals">
 
 A positive residual means the model underestimated the outcome. A negative residual means it overestimated the outcome. We want to find a line that minimizes these prediction errors across our training observations.
