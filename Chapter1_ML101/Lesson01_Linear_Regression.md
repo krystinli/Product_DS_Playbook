@@ -145,6 +145,8 @@ $$
 
 Here, $p$ represents the number of features, and each feature has its own regression coefficient. Each coefficient represents the change in the predicted outcome for a 1-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
 
+<br />
+
 ### Key concepts to remember 🔑
 | Concept | Key takeaway |
 |---|---|
