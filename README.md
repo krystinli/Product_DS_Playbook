@@ -7,3 +7,6 @@ A growing collection of educational resources for aspiring and practicing Produc
 
 This project aims to bridge the gap between theoretical knowledge and real-world product applications, covering machine learning, statistics, experimentation, causal inference, and product analytics. The goal is to learn, consolidate knowledge, and share practical insights with others on the same journey.
 
+### [Chapter 2: Statistics](Chapter2_Stats/)
+
+Study materials coming soon.
