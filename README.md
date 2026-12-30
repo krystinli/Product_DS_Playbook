@@ -8,3 +8,6 @@ This project aims to bridge the gap between theoretical knowledge and real-world
 
 ### Chapter 2: Statistics
 Study materials coming soon.
+
+### Chapter 10: Offline Policy Evaluation (OPE)
+[Ten lessons on counterfactual policy evaluation and optimization](Chapter10_OPE/README.md).
