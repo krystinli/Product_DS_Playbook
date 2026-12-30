@@ -1,23 +1,4 @@
-# Linear Regression, Logistic Regression & Classification
-
-## 3. Why not use linear regression for classification?
-
-Now suppose the target is whether a new customer activates within seven days: $y=1$ if activated and $y=0$ otherwise.
-
-Because the conditional mean of a binary target equals its probability of being 1, a linear regression on binary outcomes can be interpreted as a linear probability model. However, its predictions are not constrained to the interval from zero to one.
-
-For example, consider the illustrative linear probability model:
-
-$$
-\hat{p}=0.2+0.15x
-$$
-
-At $x=2$, it predicts 50%. At $x=6$, it predicts 110%, which is not a valid probability.
-
-We need a transformation that maps any real-valued score to a valid probability.
-
-## 4. Logistic regression: predicting a probability
-
+## Logistic regression: predicting a probability
 Logistic regression starts with the same linear predictor as linear regression:
 
 $$
@@ -117,40 +98,8 @@ Both models can share the same linear predictor, but differ in how that predicto
 - Logistic regression is one of many classification models.
 - Predictive associations are not necessarily causal effects.
 
-## 8. Hands-on Python exercise
-
-Run the following code to compare predictions from illustrative models with fixed coefficients (these are not fitted to data).
-
-~~~python
-import numpy as np
-import matplotlib.pyplot as plt
-
-x = np.linspace(0, 8, 200)
-linear = 0.2 + 0.15 * x
-logistic = 1 / (1 + np.exp(-(-2 + x)))
-
-plt.plot(x, linear, label="Linear probability model")
-plt.plot(x, logistic, label="Logistic regression")
-plt.axhline(0, color="gray", linestyle=":")
-plt.axhline(1, color="gray", linestyle=":")
-plt.axhline(0.5, color="gray", linestyle="--", label="Threshold")
-plt.xlabel("Feature x")
-plt.ylabel("Predicted probability")
-plt.legend()
-plt.show()
-~~~
-
-Try changing the threshold to 0.8. Which customers change predicted classes? Why does the sigmoid remain bounded while the linear model does not?
-
 ## 9. Interview questions
-
 1. Why is logistic regression called regression when it is used for classification?
 2. Can linear regression be used for binary outcomes? What are its limitations?
 3. What is the difference between a predicted probability and a predicted class?
 4. Why might a Product Data Scientist choose a classification threshold other than 0.5?
-
-## Next lesson
-
-We will study linear regression in greater depth, including model assumptions, coefficient interpretation, residuals, and the least-squares objective.
-
-*All business examples and numerical coefficients in this lesson are illustrative.*
