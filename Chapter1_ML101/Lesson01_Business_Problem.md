@@ -1,6 +1,6 @@
-# Lesson 1: Linear Regression, Logistic Regression & Classification
+# Lesson 1: Linear Regression
 
-## 1. Start with the Business Problem
+### 1. Start with the Business Problem
 ML is the science of making computers learn without programming them explicitly. For example, Netflix recommendation system predicts user's preference for movies based on past ratings. When facing a modelling problem, a DS should not immediately jump into choosing an algorithm. Instead, the first question should always be:
 
 **Q: What business problem are we trying to solve, and what decision are we trying to make?**
