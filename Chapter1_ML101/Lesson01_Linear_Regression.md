@@ -81,7 +81,6 @@ $$
 $$
 
 <img src="assets/linear_regression_equation.svg" width="500" alt="Regression line showing an intercept of 10 and a predicted price of 109 for an input price of 110">
-
 The model predicts a closing price of $109.
 
 ### 3.1 How does the model learn?
@@ -146,7 +145,7 @@ $$
 }
 $$
 
-<img width="700" src="https://github.com/user-attachments/assets/f53b1718-1963-43fc-b00d-51ebe3d09f80" />
+<img width="600" src="https://github.com/user-attachments/assets/f53b1718-1963-43fc-b00d-51ebe3d09f80" />
 <img src="assets/multiple_linear_regression.svg" width="500" alt="Multiple input features feeding into linear regression to produce one numerical prediction">
 
 Here, $p$ represents the number of features, and each feature has its own regression coefficient. Each coefficient represents the change in the predicted outcome for a 1-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
