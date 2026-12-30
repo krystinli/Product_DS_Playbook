@@ -47,13 +47,9 @@ An important distinction is that regression and classification describe **what w
 
 In the previous section, we learned that regression is a supervised learning task where the target variable is numerical. Linear regression is one of the simplest and most fundamental models for solving this type of problem.
 
-### 3.1 The intuition behind linear regression
+#### Intuition 
 
-Continuing with our stock market example, suppose we want to predict tomorrow's closing stock price based on today's closing price.
-
-We collect historical observations, where each observation contains today's stock price and the following trading day's stock price.
-
-The objective of linear regression is to find a straight line that best captures the relationship between these two variables.
+Continuing with our stock market example, suppose we want to predict tomorrow's closing stock price based on today's closing price. We collect historical observations, where each observation contains today's stock price and the following trading day's stock price. The objective of linear regression is to find a straight line that best captures the relationship between these 2 variables.
 
 <img src="assets/linear_regression_scatter.svg" width="500" alt="Scatterplot of synthetic stock prices with a fitted linear regression line">
 
