@@ -31,7 +31,9 @@ Now that we understand how a business question shapes a modeling problem, let's 
 
 Now that we understand the importance of defining the business problem, let's explore how different prediction problems translate into machine learning models.
 
-![Supervised learning tree: regression and classification, with illustrative plots and example algorithms.](assets/supervised_learning_tree.svg)
+<img src="assets/supervised_learning_tree.svg"
+     width="700"
+     alt="Supervised Learning Tree">
 
 Supervised learning is a branch of machine learning in which a model learns from historical data with known outcomes.
 
