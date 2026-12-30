@@ -56,25 +56,7 @@ The ratio $p/(1-p)$ is the odds, and $\ln$ is the natural logarithm. For example
 
 Logistic regression is typically fitted by maximum likelihood, equivalently minimizing binary cross-entropy, rather than ordinary least squares.
 
-## 5. Classification: turning probabilities into decisions
-
-A probability is not the same as a class label. To make a binary prediction, choose a threshold $t$:
-
-$$
-\hat{y}=
-\begin{cases}
-1 & p\geq t\\
-0 & p<t
-\end{cases}
-$$
-
-Here $\hat{y}$ is the predicted class. At a threshold of 0.5, a customer with a predicted probability of 0.731 is classified as likely to activate. At a threshold of 0.8, the same customer is classified as negative.
-
-The best threshold depends on business costs and benefits, not simply on the default value of 0.5. A model may also be used to rank customers without assigning class labels.
-
-**Product DS application:** A churn model may estimate a customer's probability of churning. A marketing team could use that probability to prioritize outreach, but high churn risk alone does not imply that a coupon will prevent churn. That requires estimating incremental treatment effects.
-
-## 6. Compare the three concepts
+## Compare the 3 concepts
 
 | Dimension | Linear regression | Logistic regression | Classification |
 |---|---|---|---|
@@ -87,8 +69,7 @@ The best threshold depends on business costs and benefits, not simply on the def
 
 Both models can share the same linear predictor, but differ in how that predictor relates to the outcome. Logistic regression with a fixed threshold has a linear decision boundary in the original feature space when the predictor is linear in those features.
 
-## 7. Things to remember
-
+## Things to remember
 - Regression and classification are supervised learning tasks.
 - Linear regression typically predicts numeric outcomes.
 - Logistic regression estimates class probabilities using a sigmoid applied to a linear score.
@@ -96,7 +77,7 @@ Both models can share the same linear predictor, but differ in how that predicto
 - Logistic regression is one of many classification models.
 - Predictive associations are not necessarily causal effects.
 
-## 9. Interview questions
+## Interview questions
 1. Why is logistic regression called regression when it is used for classification?
 2. Can linear regression be used for binary outcomes? What are its limitations?
 3. What is the difference between a predicted probability and a predicted class?
