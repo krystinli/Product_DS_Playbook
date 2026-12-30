@@ -57,7 +57,6 @@ The ratio $p/(1-p)$ is the odds, and $\ln$ is the natural logarithm. For example
 Logistic regression is typically fitted by maximum likelihood, equivalently minimizing binary cross-entropy, rather than ordinary least squares.
 
 ## Compare the 3 concepts
-
 | Dimension | Linear regression | Logistic regression | Classification |
 |---|---|---|---|
 | What is it? | Statistical model | Statistical model | Prediction task |
@@ -69,15 +68,7 @@ Logistic regression is typically fitted by maximum likelihood, equivalently mini
 
 Both models can share the same linear predictor, but differ in how that predictor relates to the outcome. Logistic regression with a fixed threshold has a linear decision boundary in the original feature space when the predictor is linear in those features.
 
-## Things to remember
-- Regression and classification are supervised learning tasks.
-- Linear regression typically predicts numeric outcomes.
-- Logistic regression estimates class probabilities using a sigmoid applied to a linear score.
-- A decision threshold converts a probability into a binary class prediction.
-- Logistic regression is one of many classification models.
-- Predictive associations are not necessarily causal effects.
-
-## Interview questions
+## Questions
 1. Why is logistic regression called regression when it is used for classification?
 2. Can linear regression be used for binary outcomes? What are its limitations?
 3. What is the difference between a predicted probability and a predicted class?
