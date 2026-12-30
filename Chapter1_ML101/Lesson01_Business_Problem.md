@@ -66,9 +66,7 @@ $$
 | $\beta_0$ | Intercept |
 | $\beta_1$ | Slope (regression coefficient) |
 
-The intercept determines the vertical position of the line, while the slope determines how much the predicted outcome changes for every one-unit increase in the feature.
-
-For example, suppose our fitted model is:
+The intercept determines the vertical position of the line, while the slope determines how much the predicted outcome changes for every one-unit increase in the feature. For example, suppose our fitted model is:
 
 $$
 \hat{y}=10+0.9x
@@ -84,11 +82,9 @@ $$
 
 The model predicts a closing price of $109.
 
-### 3.3 How does the model learn?
+#### Q:How does the model learn?
 
-So far, we have assumed that we already know the intercept and slope. In reality, these parameters are unknown and must be estimated from historical data.
-
-There are infinitely many possible straight lines. How do we determine which one best represents our observations?
+So far, we have assumed that we already know the intercept and slope. In reality, these parameters are unknown and must be estimated from historical data. There are infinitely many possible straight lines. How do we determine which one best represents our observations?
 
 First, we introduce the concept of a **residual** — the difference between an observed value and its predicted value.
 
@@ -98,15 +94,10 @@ $$
 
 <img src="assets/linear_regression_residuals.svg" width="500" alt="Observed values, fitted predictions and vertical residuals">
 
-A positive residual means the model underestimated the outcome. A negative residual means it overestimated the outcome.
+A positive residual means the model underestimated the outcome. A negative residual means it overestimated the outcome. We want to find a line that minimizes these prediction errors across our training observations.
 
-We want to find a line that minimizes these prediction errors across our training observations.
-
-### 3.4 The objective function: Ordinary Least Squares
-
-The most common method for fitting linear regression is **Ordinary Least Squares (OLS)**.
-
-OLS finds the intercept and slope that minimize the sum of squared residuals.
+#### The objective function: Ordinary Least Squares
+The most common method for fitting linear regression is **Ordinary Least Squares (OLS)**. OLS finds the intercept and slope that minimize the sum of squared residuals.
 
 $$
 \boxed{
@@ -124,9 +115,7 @@ Where:
 
 Why square the residuals? Squaring prevents positive and negative errors from cancelling each other out and penalizes larger errors more heavily.
 
-**Numerical example**
-
-Suppose we have three historical observations and their corresponding predictions.
+**Numerical example**: Suppose we have 3 historical observations and their corresponding predictions.
 
 | Observation | Actual | Predicted | Residual | Squared residual |
 |---|---:|---:|---:|---:|
@@ -135,9 +124,7 @@ Suppose we have three historical observations and their corresponding prediction
 | 3 | $120 | $119 | 1 | 1 |
 | Total | | | 0 | **14** |
 
-Although the sum of residuals is zero, the predictions are not perfect.
-
-The sum of squared errors (SSE) is:
+Although the sum of residuals is zero, the predictions are not perfect. The sum of squared errors (SSE) is:
 
 $$
 \mathrm{SSE}=2^2+(-3)^2+1^2=14
