@@ -181,21 +181,3 @@ However, fitting historical data well does not guarantee accurate future predict
 | Residual | Difference between actual and predicted values |
 | OLS | Minimizes the sum of squared residuals |
 | Multiple linear regression | Extends the model to multiple features |
-
----
-
-### Transition to Section 4
-
-Linear regression allows us to predict numerical values. But what if we change our original business question?
-
-Instead of asking:
-
-*What will tomorrow's stock price be?*
-
-We now ask:
-
-*What is the probability that tomorrow's stock price will increase?*
-
-Linear regression produces predictions that are not constrained to the interval between zero and one. This creates a fundamental problem when predicting probabilities.
-
-This limitation motivates our next topic: **Logistic Regression — Predicting a Probability.**
