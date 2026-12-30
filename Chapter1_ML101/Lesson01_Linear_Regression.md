@@ -78,7 +78,7 @@ $$
 
 The model predicts a closing price of $109.
 
-### Q:How does the model learn?
+### 3.1 How does the model learn?
 So far, we have assumed that we already know the intercept and slope. In reality, these parameters are unknown and must be estimated from historical data. There are infinitely many possible straight lines. How do we determine which one best represents our observations?
 
 First, we introduce the concept of a **residual** — the difference between an observed value and its predicted value.
@@ -92,7 +92,7 @@ $$
 
 A positive residual means the model underestimated the outcome. A negative residual means it overestimated the outcome. We want to find a line that minimizes these prediction errors across our training observations.
 
-### The objective function: Ordinary Least Squares 
+### 3.2 The objective function: Ordinary Least Squares 
 The most common method for fitting linear regression is **Ordinary Least Squares (OLS)**. OLS finds the intercept and slope that minimize the sum of squared residuals.
 
 $$
@@ -131,7 +131,7 @@ OLS searches for the parameters that produce the smallest possible SSE. The soli
 <img src="assets/linear_regression_ols.svg" width="500" alt="OLS fitted line compared with an alternative line using synthetic observations">
 <img width="600" src="https://github.com/user-attachments/assets/16f43d98-2fcb-452e-95c4-7a8e61efb813" />
 
-### Multiple Linear Regression
+### 3.3 Multiple Linear Regression
 In practice, a numerical outcome rarely depends on just one variable. Tomorrow's stock price may be associated with today's stock price, trading volume, recent market returns and other information available at prediction time. We can extend simple linear regression to incorporate multiple features.
 
 $$
@@ -146,7 +146,6 @@ $$
 Here, $p$ represents the number of features, and each feature has its own regression coefficient. Each coefficient represents the change in the predicted outcome for a 1-unit increase in its corresponding feature, **holding all other features constant**. This is not necessarily a causal effect.
 
 ### Key concepts to remember 🔑
-
 | Concept | Key takeaway |
 |---|---|
 | Linear regression | Models a numerical outcome using a linear combination of features |
