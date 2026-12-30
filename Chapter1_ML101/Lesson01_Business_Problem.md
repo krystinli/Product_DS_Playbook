@@ -16,7 +16,7 @@ Notice that all three questions originate from the same business context, potent
 
 This is why **problem formulation comes before model selection**. Understanding the desired outcome helps us determine the target variable, select an appropriate algorithm, define evaluation metrics, and ultimately assess whether the model creates business value. The most sophisticated model is not necessarily the most valuable one. A good model addresses the right problem and helps people make better decisions.
 
-<img width="700" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" /> <br />
+<img width="700" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" /> <br /> <br />
 
 
 ## 2. Supervised Learning: Regression vs. Classification
@@ -33,7 +33,7 @@ Supervised learning is a branch of machine learning in which a model **learns fr
 
 An important distinction is that regression and classification describe **what we are trying to predict**, while linear regression and logistic regression describe **how we model the prediction** (function). Despite its name, logistic regression is commonly used for classification.
 
-<img width="700" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" /> <br />
+<img width="700" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" /> <br /> <br />
 
 
 ## 3. Linear Regression: Predicting a Number
