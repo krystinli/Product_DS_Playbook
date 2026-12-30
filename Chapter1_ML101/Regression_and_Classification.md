@@ -1,55 +1,5 @@
 # Linear Regression, Logistic Regression & Classification
 
-## 1. Start with the prediction problem
-
-Supervised learning learns a relationship between input features and observed target labels. Two common supervised learning tasks are regression and classification.
-
-~~~mermaid
-graph TD
- A[Supervised Learning] --> B[Regression: numeric target]
- A --> C[Classification: categorical target]
- B --> D[Linear Regression]
- C --> E[Logistic Regression]
- C --> F[Decision Trees, SVMs, Neural Networks]
-~~~
-
-| Business question | Target | Task |
-|---|---|---|
-| How much will a customer spend next month? | Dollar amount | Regression |
-| Will a new customer make a purchase within 7 days? | Yes or no | Binary classification |
-| Which subscription plan will a customer choose? | Basic, Plus, Premium | Multiclass classification |
-
-**Classification is a type of prediction problem. Logistic regression is one model that can solve it.** Linear regression is typically used to predict a numeric outcome.
-
-## 2. Linear regression: predicting a number
-
-Suppose a product data scientist wants to predict monthly customer spending using the number of purchases made last month.
-
-$$
-\hat{y}=\beta_0+\beta_1 x
-$$
-
-- $x$: input feature (previous month's purchase count).
-- $\hat{y}$: predicted spending.
-- $\beta_0$: intercept, or predicted spending when $x=0$.
-- $\beta_1$: slope, or change in predicted spending for one additional purchase.
-
-For an illustrative fitted model:
-
-$$
-\hat{y}=10+5x
-$$
-
-A customer with four previous purchases has predicted spending of $10+5(4)=30$ dollars.
-
-Ordinary least squares estimates the coefficients by minimizing squared prediction errors:
-
-$$
-\min_{\beta_0,\beta_1}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
-$$
-
-Here $n$ is the number of observations, $y_i$ is the actual outcome, and $\hat{y}_i$ is its prediction. For example, if actual spending is 35 dollars and the prediction is 30 dollars, that observation contributes $25$ to the sum of squared errors.
-
 ## 3. Why not use linear regression for classification?
 
 Now suppose the target is whether a new customer activates within seven days: $y=1$ if activated and $y=0$ otherwise.
