@@ -18,14 +18,13 @@ Notice that all three questions originate from the same business context, potent
 
 This is why **problem formulation comes before model selection**. Understanding the desired outcome helps us determine the target variable, select an appropriate algorithm, define evaluation metrics, and ultimately assess whether the model creates business value. The most sophisticated model is not necessarily the most valuable one. A good model addresses the right problem and helps people make better decisions.
 
-<img width="900" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" />
+<img width="700" src="https://github.com/user-attachments/assets/4b719e94-7cc0-45b2-98b9-7c00ccdaed97" />
 
 <br />
 <br />
 
 ### 2. Supervised Learning: Regression vs. Classification
-
-Now that we understand how a business question shapes a modeling problem, let's explore two fundamental types of supervised learning: **regression and classification**.
+Now that we understand how a business question shapes a modeling problem, let's explore 2 fundamental types of supervised learning: **regression vs. classification**.
 
 <img src="assets/supervised_learning_tree.svg"
      width="500"
