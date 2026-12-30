@@ -39,7 +39,6 @@ An important distinction is that regression and classification describe **what w
 
 <img width="700" src="https://github.com/user-attachments/assets/abfc78ad-f52c-4ce3-9234-0a5eb85e734d" />
 
-
 <br />
 <br />
 
@@ -49,17 +48,11 @@ In the previous section, we learned that regression is a supervised learning tas
 
 #### Intuition 
 
-Continuing with our stock market example, suppose we want to predict tomorrow's closing stock price based on today's closing price. We collect historical observations, where each observation contains today's stock price and the following trading day's stock price. The objective of linear regression is to find a straight line that best captures the relationship between these 2 variables.
+Continuing with our stock market example, suppose we want to predict tomorrow's closing stock price based on today's closing price. We collect historical observations, where each observation contains today's stock price and the following trading day's stock price. The objective of linear regression is to find a straight line that best captures the relationship between these 2 variables:
 
 <img src="assets/linear_regression_scatter.svg" width="500" alt="Scatterplot of synthetic stock prices with a fitted linear regression line">
 
-*Illustrative synthetic data, not actual stock market observations.*
-
-Each dot represents a historical observation. The line represents the relationship learned by the model.
-
-Once we have learned this relationship, we can use it to predict an unknown future outcome.
-
-### 3.2 Mathematical representation
+Each dot represents a historical observation. The line represents the relationship learned by the model. Once we have learned this relationship, we can use it to predict an unknown future outcome.
 
 The mathematical representation of simple linear regression is:
 
