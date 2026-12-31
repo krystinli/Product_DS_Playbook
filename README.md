@@ -9,6 +9,6 @@ This project aims to bridge the gap between theoretical knowledge and real-world
 ### Plan to add
 - [ ] xyz
 
-### 📚 Interactive ML Course (Chapter 11)
+### 📚 Machine Learning Course (Chapter 11)
 
-[**Machine Learning 101 — Interactive Course for Experienced Product Data Scientists**](./Chapter11_Interactive_ML_Course/README.md) — 10 modules, 27 micro-lessons, visual labs, math explanations, Python challenges, Product DS case studies, and interview practice. Download [the standalone HTML textbook](./Chapter11_Interactive_ML_Course/index.html) to open in your browser.
+[**ML 101 — Lessons 4–10**](./Chapter11_Interactive_ML_Course/README.md) — seven Markdown lessons with mathematical explanations, Python practice and Product DS applications.
