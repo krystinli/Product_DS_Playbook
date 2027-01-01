@@ -68,6 +68,8 @@ A regular propensity model ranking treated conversion would prioritize A. An upl
 
 ### ATE calculation
 
+<img src="assets/uplift_vs_propensity.svg" width="700" alt="Contrasting higher coupon conversion in segment A with much higher treatment uplift in segment B.">
+
 Suppose a randomized experiment has 10,000 riders per arm; 2,700 ride in treatment and 2,400 in control. Difference in mean outcomes is $0.27-0.24=0.03$, or **+3 percentage points**. This is the estimated population-average effect for the randomized study cohort, assuming the experiment and measurement are valid. It is not automatically each rider's effect.
 
 ## 10.2 Why randomized experiments are powerful
