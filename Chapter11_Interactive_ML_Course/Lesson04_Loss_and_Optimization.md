@@ -3,6 +3,29 @@
 > **Course level:** Experienced Product/Decision DS · **Suggested study:** 35–50 minutes + lab  
 > **Learning sequence:** Motivation → intuition → equations → hand calculation → optimization diagnostics → Product DS application → Python lab → interview practice.
 
+## Start here — What does it mean to train a model?
+
+<img src="assets/first_principles_04.svg" width="700" alt="What does it mean to train a model?">
+
+Imagine predicting a rider's weekly rides using only one number: their previous weekly rides. A model is a rule that transforms an input into a prediction. A parameter is a number inside that rule that we can change. A loss tells us how wrong one prediction is; a cost aggregates losses across the training data. Optimization is the process of finding parameters that make that cost small.
+
+| Actual rides | Prediction | Error (prediction − actual) | Squared error |
+|---:|---:|---:|---:|
+| 2 | 3 | 1 | 1 |
+| 4 | 3 | -1 | 1 |
+| 6 | 3 | -3 | 9 |
+
+The mean squared error is 11/3 = 3.67. Why square? Positive and negative errors otherwise cancel, and large mistakes receive extra weight. The factor 1/2 in half-MSE is merely a mathematical convenience: it cancels the 2 when differentiating.
+
+A derivative is a local slope: it tells us how quickly cost changes when a parameter changes. A positive derivative means moving left reduces cost; a negative derivative means moving right reduces cost. The learning rate controls how far we move. With cost J(w) = (w − 3)², start at w = 0. The slope is −6. With learning rate 0.25, the next value is 0 − 0.25(−6) = 1.5. Repeat: the slope is now −3, so the next value is 2.25. Notice that the steps naturally shrink near the minimum.
+
+For classification, a probability is not a ride count. If a rider activates, predicting 0.9 is better than predicting 0.1. Log loss gives these predictions penalties of approximately 0.105 and 2.303 respectively. It punishes confident mistakes heavily. A logarithm converts multiplication into addition, which also explains why maximizing the likelihood of independent observations corresponds to minimizing negative log likelihood.
+
+**Check yourself:** If the slope is +4 and the learning rate is 0.1, what is the next parameter starting from 2? Answer: 1.6.
+
+---
+
+
 ## Where this fits
 
 In Lessons 2 and 3 you fitted linear and logistic regression. Both make predictions using parameters; **a learning algorithm must also define what makes one set of parameters better than another**. That definition is the *objective function*. Optimization then searches for parameters minimizing it.
