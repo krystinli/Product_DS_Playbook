@@ -3,6 +3,23 @@
 > **Level:** Experienced Product/Decision DS · **Study:** 40–55 minutes + lab  
 > **Prerequisite:** [Lesson 06: Regularization](Lesson06_Regularization.md)
 
+## Start here — Learn a tree by sorting ten riders
+
+<img src="assets/first_principles_07.svg" width="700" alt="Learn a tree by sorting ten riders">
+
+A decision tree is a sequence of questions. Imagine ten riders, five of whom activate. Before asking anything, predicting the outcome is difficult. Ask whether each rider has added a payment method. Suppose four of five riders who have added one activate, while only one of five without one activates. Both resulting groups are more predictable than the original group.
+
+A node is a group of observations. A split divides that group. A leaf is a terminal group that produces a prediction. For a classification leaf containing four activators and one non-activator, the simplest predicted probability is 4/5 = 0.8.
+
+Entropy measures uncertainty, not error directly. A fair coin is maximally uncertain; a coin that always lands heads has no uncertainty. Information gain measures how much uncertainty disappears after asking a question. A split that creates a tiny pure group and leaves everyone else mixed may not help much, which is why child impurity is weighted by sample count.
+
+A forest trains many trees on slightly different data and candidate features. Imagine three trees predicting 0.2, 0.5 and 0.8 for one rider. Their average is 0.5. Averaging can cancel independent mistakes; if all trees make identical mistakes, it cannot help. Bootstrap sampling means drawing training rows with replacement, so some rows appear multiple times and others are omitted.
+
+**Check yourself:** A tree predicts 100% activation in a leaf with one rider. Should you trust that probability? Not without more evidence; minimum leaf size helps prevent such unstable predictions.
+
+---
+
+
 ## Why trees belong after regularization
 
 Linear models represent interactions using explicitly supplied terms such as rider recency × airport intent. A decision tree learns **if–then partitions** and can capture such interactions without requiring us to enumerate them in advance. But unrestricted trees have high variance, so the overfitting and regularization ideas from the previous lesson are central.
