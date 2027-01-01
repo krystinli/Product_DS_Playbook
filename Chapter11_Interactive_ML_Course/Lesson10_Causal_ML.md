@@ -77,7 +77,7 @@ Suppose a randomized experiment has 10,000 riders per arm; 2,700 ride in treatme
 Let $T$ be the assigned offer and $X$ be pretreatment covariates. Randomization aims to make treatment independent of potential outcomes:
 
 $$
-T\perp\!\!\!\perp\big(Y(0),Y(1)\big).
+T\perp(Y(0),Y(1)).
 $$
 
 Under correct randomization, measurement, sufficient sample size and no major interference, treatment-control mean differences identify ATE.
@@ -85,7 +85,7 @@ Under correct randomization, measurement, sufficient sample size and no major in
 For **observational** treatment assignment, identification typically requires conditional exchangeability:
 
 $$
-\{Y(0),Y(1)\}\perp\!\!\!\perp T\mid X,
+\{Y(0),Y(1)\}\perp T\mid X,
 $$
 
 along with *positivity* (both actions possible for compared covariate values) and *consistency* (the recorded action corresponds to the intervention being studied).
@@ -155,8 +155,7 @@ $$
 Train separate models:
 
 $$
-\hat m_1(x)\approx E[Y\mid X=x,T=1],\qquad
-\hat m_0(x)\approx E[Y\mid X=x,T=0],
+\hat m_1(x)\approx E[Y\mid X=x,T=1],\; \hat m_0(x)\approx E[Y\mid X=x,T=0],
 $$
 
 and subtract:
@@ -175,11 +174,11 @@ $$
 An X-learner first fits both outcome functions, then forms imputed individual treatment-effect proxies:
 
 $$
-D_i^{(1)}=Y_i-\hat m_0(X_i)\quad\text{for treated }i,
+D_i^{(1)}=Y_i-\hat m_0(X_i)\;\text{for treated }i,
 $$
 
 $$
-D_i^{(0)}=\hat m_1(X_i)-Y_i\quad\text{for control }i.
+D_i^{(0)}=\hat m_1(X_i)-Y_i\;\text{for control }i.
 $$
 
 Fit separate effect models to the two sets of pseudo-outcomes and combine them using a weighting strategy. This can be useful for imbalanced treatment assignments and heterogeneous effects, though its validity still depends on identification and good nuisance models.
@@ -202,8 +201,7 @@ We cannot directly calculate the true $\tau_i$ for each rider, so ordinary per-r
 Instead, rank users by predicted uplift, partition into bins, and estimate the **treatment-control difference in each bin** using randomized holdout data. For a score decile $d$:
 
 $$
-\widehat\tau_d
-=\bar Y_{T=1,d}-\bar Y_{T=0,d}.
+\widehat\tau_d =\bar Y_{T=1,d}-\bar Y_{T=0,d}.
 $$
 
 For a binary outcome, each term is an observed ride rate in that treatment arm and score bin. Apply randomization weights if the assignment design is unequal.
@@ -237,9 +235,7 @@ $V_i$ is value per incremental outcome, $\tau(X_i)$ is treatment-induced change 
 Choose an action $a_i\in\{0,1\}$ for each eligible rider:
 
 $$
-\max_{a_1,\ldots,a_N}\sum_{i=1}^{N}a_i\Delta U_i
-\quad\text{subject to}\quad
-\sum_{i=1}^{N}a_i C_i\le B.
+\max_{a_1,\ldots,a_N}\sum_{i=1}^{N}a_i\Delta U_i \;\text{subject to}\; \sum_{i=1}^{N}a_i C_i\le B.
 $$
 
 $B$ is the spending budget, $N$ the population, $a_i=1$ means targeting rider $i$, and $C_i$ is expected cost. This is a stylized knapsack-like policy. If costs are uniform and there are no other constraints, rank by estimated net benefit. When costs vary, a simple ratio ranking can be a useful heuristic, but may not solve the exact discrete optimization.
@@ -253,11 +249,7 @@ Suppose historic randomized experiments logged user features $X_i$, action $A_i$
 For a deterministic proposed policy $\pi(X)$, the inverse propensity score (IPS) estimate is
 
 $$
-\boxed{
-\hat V_{\mathrm{IPS}}(\pi)=
-\frac1N\sum_{i=1}^N
-\frac{\mathbf1\{A_i=\pi(X_i)\}R_i}{e(A_i\mid X_i)}
-}.
+\boxed{ \hat V_{\mathrm{IPS}}(\pi)= \frac1N\sum_{i=1}^N \frac{\mathbf1\{A_i=\pi(X_i)\}R_i}{e(A_i\mid X_i)} }.
 $$
 
 - $\pi(X_i)$ is the action the new policy would choose.
@@ -284,12 +276,7 @@ When the logged policy chooses an action only 20% of the time, matching observat
 Combining a reward model $\hat q(x,a)\approx E[R\mid X=x,A=a]$ with importance weighting gives
 
 $$
-\hat V_{\mathrm{DR}}(\pi)=\frac1N\sum_{i=1}^N
-\left[
-\hat q(X_i,\pi(X_i))
-+\frac{\mathbf1\{A_i=\pi(X_i)\}}{e(A_i\mid X_i)}
-\left(R_i-\hat q(X_i,A_i)\right)
-\right].
+\hat V_{\mathrm{DR}}(\pi)=\frac1N\sum_{i=1}^N [ \hat q(X_i,\pi(X_i)) +\frac{\mathbf1\{A_i=\pi(X_i)\}}{e(A_i\mid X_i)} (R_i-\hat q(X_i,A_i)) ].
 $$
 
 The first term predicts new-policy value; the second corrects errors using matching logged observations. Under suitable assumptions (including consistency, conditional exchangeability, overlap and correct specifications), DR can be consistent if either the outcome model or propensity model is correct. It is **not** immune to unmeasured confounding or unsupported actions. Use cross-fitting or independent folds to limit nuisance-model overfitting.
