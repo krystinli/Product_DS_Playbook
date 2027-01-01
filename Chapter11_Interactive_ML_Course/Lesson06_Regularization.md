@@ -2,6 +2,42 @@
 
 **Machine Learning 101 · 35–45 minutes + Python lab**
 
+## Study progress checklist
+
+Check off each section as you finish it. Click any section title to jump directly to it. To save your progress, edit this Markdown file and commit the checkbox changes (`[ ]` → `[x]`).
+
+- [ ] [6.1 Why large coefficients can be dangerous](#61-why-large-coefficients-can-be-dangerous)
+- [ ] [6.2 What is regularization?](#62-what-is-regularization)
+- [ ] [6.3 How regularization prevents overfitting](#63-how-regularization-prevents-overfitting)
+- [ ] [6.4 What is L2 regularization?](#64-what-is-l2-regularization)
+- [ ] [6.5 The Ridge cost function](#65-the-ridge-cost-function)
+- [ ] [6.6 Worked example: choosing between models](#66-worked-example-choosing-between-models)
+- [ ] [6.7 Derive Ridge gradient descent](#67-derive-ridge-gradient-descent)
+- [ ] [6.8 Worked gradient update](#68-worked-gradient-update)
+- [ ] [6.9 Ridge closed-form solution](#69-ridge-closed-form-solution)
+- [ ] [6.10 Ridge and multicollinearity](#610-ridge-and-multicollinearity)
+- [ ] [6.11 What is L1 regularization?](#611-what-is-l1-regularization)
+- [ ] [6.12 The Lasso objective](#612-the-lasso-objective)
+- [ ] [6.13 Why Lasso produces exact zeros](#613-why-lasso-produces-exact-zeros)
+- [ ] [6.14 Geometric intuition](#614-geometric-intuition)
+- [ ] [6.15 Regularization paths](#615-regularization-paths)
+- [ ] [6.16 Feature scaling](#616-feature-scaling)
+- [ ] [6.17 Choosing lambda](#617-choosing-lambda)
+- [ ] [6.18 Regularized logistic regression](#618-regularized-logistic-regression)
+- [ ] [6.19 Elastic Net](#619-elastic-net)
+- [ ] [6.20 Bayesian interpretation](#620-bayesian-interpretation)
+- [ ] [6.21 Lyft resurrection coupon targeting](#621-lyft-resurrection-coupon-targeting)
+- [ ] [6.22 Feature selection versus shrinkage](#622-feature-selection-versus-shrinkage)
+- [ ] [6.23 Ridge vs Lasso vs Elastic Net](#623-ridge-vs-lasso-vs-elastic-net)
+- [ ] [6.24 Build and compare models](#624-build-and-compare-models)
+- [ ] [6.25 Scikit-learn parameter conventions](#625-scikit-learn-parameter-conventions)
+- [ ] [6.26 Common misconceptions](#626-common-misconceptions)
+- [ ] [6.27 Things to memorize](#627-things-to-memorize)
+- [ ] [6.28 Interview practice](#628-interview-practice)
+- [ ] [6.29 Knowledge checkpoint](#629-knowledge-checkpoint)
+
+---
+
 [Previous: Model Validation](Lesson05_Model_Validation.md) | [Next: Trees and Random Forests](Lesson07_Trees_and_Random_Forests.md)
 
 In Lesson 4, we learned how models minimize loss. In Lesson 5, we discovered that the lowest training error does not necessarily imply the best generalization. Today we connect these ideas: what if we deliberately discourage excessive complexity during training?
