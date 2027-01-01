@@ -61,6 +61,8 @@ $K$ is the number of folds and $\widehat R_k$ the average loss in held-out fold 
 
 ## 5.3 Bias vs. variance: what each error pattern means
 
+<img src="assets/bias_variance_learning_curves.svg" width="700" alt="Illustrative training and validation learning curves for high bias and high variance.">
+
 Training and validation error play different roles.
 
 | Pattern | Training error | CV error | Likely issue | First action |
@@ -78,7 +80,7 @@ $$
 E\!\left[(Y-\hat f(\mathbf x))^2\right]
 =
 \left(E[\hat f(\mathbf x)]-f(\mathbf x)\right)^2
-+\operatorname{Var}\!\left(\hat f(\mathbf x)\right)
++\mathrm{Var}\!\left(\hat f(\mathbf x)\right)
 +\sigma^2(\mathbf x).
 $$
 
