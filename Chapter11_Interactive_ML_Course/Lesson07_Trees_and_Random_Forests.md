@@ -2,6 +2,57 @@
 
 **Machine Learning 101 · 35–45 minutes + Python lab**
 
+## Study progress checklist
+
+Check off each section as you finish it. Click any section title to jump directly to it. To save your progress, edit this Markdown file and commit the checkbox changes (`[ ]` → `[x]`).
+
+- [ ] [7.1 What is a decision tree?](#71-what-is-a-decision-tree)
+- [ ] [7.2 Anatomy of a tree](#72-anatomy-of-a-tree)
+- [ ] [7.3 Prediction playground](#73-prediction-playground)
+- [ ] [7.4 Decision boundaries](#74-decision-boundaries)
+- [ ] [7.5 Node purity](#75-node-purity)
+- [ ] [7.6 Entropy: measuring uncertainty](#76-entropy-measuring-uncertainty)
+- [ ] [7.7 Why logarithms?](#77-why-logarithms)
+- [ ] [7.8 Information gain](#78-information-gain)
+- [ ] [7.9 Worked example: rider split](#79-worked-example-rider-split)
+- [ ] [7.10 Split laboratory](#710-split-laboratory)
+- [ ] [7.11 Gini impurity](#711-gini-impurity)
+- [ ] [7.12 Continuous features](#712-continuous-features)
+- [ ] [7.13 Recursive partitioning](#713-recursive-partitioning)
+- [ ] [7.14 Continuous predictions](#714-continuous-predictions)
+- [ ] [7.15 Why a leaf predicts the mean](#715-why-a-leaf-predicts-the-mean)
+- [ ] [7.16 Variance reduction](#716-variance-reduction)
+- [ ] [7.17 Why trees overfit](#717-why-trees-overfit)
+- [ ] [7.18 Tree regularization](#718-tree-regularization)
+- [ ] [7.19 Pre-pruning and post-pruning](#719-pre-pruning-and-post-pruning)
+- [ ] [7.20 The problem with one tree](#720-the-problem-with-one-tree)
+- [ ] [7.21 Ensemble learning](#721-ensemble-learning)
+- [ ] [7.22 Bootstrap sampling](#722-bootstrap-sampling)
+- [ ] [7.23 Derive the 63.2% result](#723-derive-the-632-result)
+- [ ] [7.24 Bagging](#724-bagging)
+- [ ] [7.25 Why averaging reduces variance](#725-why-averaging-reduces-variance)
+- [ ] [7.26 Correlated ensemble variance](#726-correlated-ensemble-variance)
+- [ ] [7.27 Random feature selection](#727-random-feature-selection)
+- [ ] [7.28 Complete forest algorithm](#728-complete-forest-algorithm)
+- [ ] [7.29 Out-of-bag evaluation](#729-out-of-bag-evaluation)
+- [ ] [7.30 Forest hyperparameters](#730-forest-hyperparameters)
+- [ ] [7.31 Feature importance](#731-feature-importance)
+- [ ] [7.32 Lyft resurrection targeting](#732-lyft-resurrection-targeting)
+- [ ] [7.33 Propensity versus uplift](#733-propensity-versus-uplift)
+- [ ] [7.34 Capital One credit risk](#734-capital-one-credit-risk)
+- [ ] [7.35 Meta Reels engagement](#735-meta-reels-engagement)
+- [ ] [7.36 Train trees and forests](#736-train-trees-and-forests)
+- [ ] [7.37 Visualize learned splits](#737-visualize-learned-splits)
+- [ ] [7.38 Hyperparameter tuning](#738-hyperparameter-tuning)
+- [ ] [7.39 Practice checklist](#739-practice-checklist)
+- [ ] [7.40 Model comparison](#740-model-comparison)
+- [ ] [7.41 Things to memorize](#741-things-to-memorize)
+- [ ] [7.42 Common misconceptions](#742-common-misconceptions)
+- [ ] [7.43 Interview questions](#743-interview-questions)
+- [ ] [7.44 Knowledge checkpoint](#744-knowledge-checkpoint)
+
+---
+
 [Previous: Regularization](Lesson06_Regularization.md) | [Next: Gradient Boosting](Lesson08_Gradient_Boosting.md)
 
 In previous lessons we learned how regression models estimate coefficients, gradient descent optimizes them, and regularization controls complexity. Today we learn a different framework: a sequence of decisions that partitions a population instead of a global weighted function.
