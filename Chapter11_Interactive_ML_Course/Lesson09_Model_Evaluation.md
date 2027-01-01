@@ -54,8 +54,7 @@ Useful tabular features may include recency, frequency, spend, cohort tenure, ra
 A robust rate estimator often needs denominator smoothing. For example:
 
 $$
-\widehat r=\frac{\text{airport trips}+\alpha}
-{\text{all trips}+\alpha+\beta},
+\widehat r=\frac{\text{airport trips}+\alpha} {\text{all trips}+\alpha+\beta},
 $$
 
 which can be viewed as a Beta–Binomial posterior mean under modeling assumptions; $\alpha,\beta>0$ are prior pseudo-counts. If a rider has zero past trips and $\alpha=\beta=1$, the smoothed estimate is 0.5, not an infinite or undefined ratio. This does **not** mean the rider truly has 50% airport trips; the estimate reflects prior assumptions and a total lack of evidence.
@@ -162,9 +161,7 @@ For capacity constraints (e.g. 1,000 fraud-review slots), the policy can instead
 For continuous outcomes:
 
 $$
-MAE=\frac1m\sum_i|y_i-\hat y_i|,
-\qquad
-RMSE=\sqrt{\frac1m\sum_i(y_i-\hat y_i)^2}.
+MAE=\frac1m\sum_i|y_i-\hat y_i|, \; RMSE=\sqrt{\frac1m\sum_i(y_i-\hat y_i)^2}.
 $$
 
 MAE is average absolute error in original units; RMSE penalizes large errors more heavily.
@@ -198,7 +195,7 @@ Andrew Ng's modern ML specialization also introduces neural networks and multicl
 For $K$ mutually exclusive classes, a model outputs scores $z_1,\ldots,z_K$. Softmax converts scores into class probabilities:
 
 $$
-p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}},\qquad \sum_kp_k=1.
+p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}},\; \sum_kp_k=1.
 $$
 
 Here $K$ is class count and $z_k$ is unnormalized score for class $k$.
@@ -212,9 +209,7 @@ In code, use numerically stable implementations that subtract the maximum logit 
 A simple dense network computes
 
 $$
-\mathbf a^{(1)}=g(W^{(1)}\mathbf x+\mathbf b^{(1)}),
-\qquad
-\hat y=h(W^{(2)}\mathbf a^{(1)}+\mathbf b^{(2)}).
+\mathbf a^{(1)}=g(W^{(1)}\mathbf x+\mathbf b^{(1)}), \; \hat y=h(W^{(2)}\mathbf a^{(1)}+\mathbf b^{(2)}).
 $$
 
 $W^{(l)}$ and $\mathbf b^{(l)}$ are weight matrices and bias vectors for layer $l$; $g$ is a nonlinear hidden-layer activation (e.g. ReLU); $h$ is an output activation (e.g. sigmoid or softmax).
@@ -234,8 +229,7 @@ Trees and neural networks are different ways to represent interactions. For smal
 The earlier original Andrew Ng course included support vector machines. A linear soft-margin SVM minimizes a combination of margin penalties and hinge loss:
 
 $$
-J(\mathbf w,b)=\frac12\|\mathbf w\|^2+
-C\sum_{i=1}^m\max(0,1-y_i(\mathbf w^\top\mathbf x^{(i)}+b)),
+J(\mathbf w,b)=\frac12\|\mathbf w\|^2+ C\sum_{i=1}^m\max(0,1-y_i(\mathbf w^\top\mathbf x^{(i)}+b)),
 $$
 
 where $y_i\in\{-1,+1\}$ and $C$ controls the penalty for margin violations. SVM scores are **not calibrated probabilities** by default. This offers a contrast with logistic cross-entropy and its probability interpretation.
