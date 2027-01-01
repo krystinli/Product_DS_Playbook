@@ -11,6 +11,8 @@ This distinction connects Lesson 04's **gradients** to Lesson 07's **trees**. A 
 
 ## 8.1 Three stages of the algorithm
 
+<img src="assets/bagging_vs_boosting.svg" width="700" alt="Independent trees averaged by bagging versus sequential correction trees added by boosting.">
+
 1. **Initialize** a simple prediction, such as the average outcome for squared error.
 2. **Compute pseudo-residuals:** negative gradients of loss with respect to current predictions.
 3. **Fit a weak learner** to approximate those gradients; add a scaled correction and repeat.
