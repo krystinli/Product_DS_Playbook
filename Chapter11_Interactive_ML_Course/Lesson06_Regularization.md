@@ -46,15 +46,13 @@ The goal is not to minimize the number of features at all costs; it is to find a
 The unregularized OLS objective is
 
 $$
-J_{\mathrm{data}}(\mathbf w,b)=\frac1{2m}\sum_{i=1}^{m}
-(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2.
+J_{\mathrm{data}}(\mathbf w,b)=\frac1{2m}\sum_{i=1}^{m} (f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2.
 $$
 
 Regularization adds a complexity penalty:
 
 $$
-\boxed{J_{\mathrm{reg}}(\mathbf w,b)
-=J_{\mathrm{data}}(\mathbf w,b)+\lambda\Omega(\mathbf w).}
+\boxed{J_{\mathrm{reg}}(\mathbf w,b) =J_{\mathrm{data}}(\mathbf w,b)+\lambda\Omega(\mathbf w).}
 $$
 
 - $\lambda\ge 0$ controls the penalty strength.
@@ -67,11 +65,7 @@ $$
 Using the Andrew Ng-style half-MSE convention:
 
 $$
-\boxed{
-J_{\mathrm{Ridge}}=
-\frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2
-+\frac{\lambda}{2m}\sum_{j=1}^{n}w_j^2
-}.
+\boxed{ J_{\mathrm{Ridge}}= \frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2 +\frac{\lambda}{2m}\sum_{j=1}^{n}w_j^2 }.
 $$
 
 The second term penalizes the *sum of squared* coefficients. If $(w_1,w_2)=(3,4)$, the sum of squares is 25; the Ridge penalty at $\lambda=2,m=10$ is $2(25)/(2\cdot10)=2.5$.
@@ -79,10 +73,7 @@ The second term penalizes the *sum of squared* coefficients. If $(w_1,w_2)=(3,4)
 Differentiate w.r.t. each $w_j$:
 
 $$
-\frac{\partial J_{\mathrm{Ridge}}}{\partial w_j}
-=\underbrace{\frac1m\sum_i
-(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})x_j^{(i)}}_{\text{data gradient}}
-+\underbrace{\frac{\lambda}{m}w_j}_{\text{shrinkage}}.
+\frac{\partial J_{\mathrm{Ridge}}}{\partial w_j} =\underbrace{\frac1m\sum_i (f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})x_j^{(i)}}_{\text{data gradient}} +\underbrace{\frac{\lambda}{m}w_j}_{\text{shrinkage}}.
 $$
 
 The intercept gradient is unchanged because $b$ is not penalized. In gradient descent, the extra term gradually nudges $w_j$ toward zero: **weight decay**.
@@ -90,9 +81,7 @@ The intercept gradient is unchanged because $b$ is not penalized. In gradient de
 ### Lasso / L1
 
 $$
-J_{\mathrm{Lasso}}=
-\frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2
-+\frac{\lambda}{m}\sum_{j=1}^{n}|w_j|.
+J_{\mathrm{Lasso}}= \frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2 +\frac{\lambda}{m}\sum_{j=1}^{n}|w_j|.
 $$
 
 The absolute value has a sharp point at zero. Under suitable conditions, optimization lands exactly on zero for some coefficients, creating **sparse models**.
@@ -111,8 +100,7 @@ This describes the equivalent constrained formulation, with the correspondence b
 ### Elastic Net
 
 $$
-J_{\mathrm{EN}}=J_{\mathrm{data}}
-+\lambda_1\sum_j|w_j|+\frac{\lambda_2}{2}\sum_jw_j^2.
+J_{\mathrm{EN}}=J_{\mathrm{data}} +\lambda_1\sum_j|w_j|+\frac{\lambda_2}{2}\sum_jw_j^2.
 $$
 
 Combining L1 and L2 helps when there are groups of correlated predictors, providing shrinkage and some sparsity.
@@ -173,9 +161,7 @@ $\mu_j$ and $s_j$ must come from the **training fold**, not the entire dataset. 
 For binary outcomes, add L2 to cross-entropy:
 
 $$
-J(\mathbf w,b)=
--\frac1m\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)]
-+\frac{\lambda}{2m}\sum_j w_j^2,
+J(\mathbf w,b)= -\frac1m\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)] +\frac{\lambda}{2m}\sum_j w_j^2,
 $$
 
 where $p_i=\sigma(\mathbf w^\top\mathbf x^{(i)}+b)$.
@@ -183,10 +169,7 @@ where $p_i=\sigma(\mathbf w^\top\mathbf x^{(i)}+b)$.
 The gradient is
 
 $$
-\frac{\partial J}{\partial w_j}
-=
-\frac1m\sum_i(p_i-y_i)x_j^{(i)}
-+\frac{\lambda}{m}w_j.
+\frac{\partial J}{\partial w_j} = \frac1m\sum_i(p_i-y_i)x_j^{(i)} +\frac{\lambda}{m}w_j.
 $$
 
 This looks like the logistic gradient from Lesson 04 plus shrinkage.
@@ -198,8 +181,7 @@ This looks like the logistic gradient from Lesson 04 plus shrinkage.
 Recall the conceptual decomposition:
 
 $$
-E[(Y-\hat f(x))^2]
-=\mathrm{Bias}(\hat f(x))^2+\mathrm{Var}(\hat f(x))+\sigma^2.
+E[(Y-\hat f(x))^2] =\mathrm{Bias}(\hat f(x))^2+\mathrm{Var}(\hat f(x))+\sigma^2.
 $$
 
 As regularization strengthens, estimator variance often decreases but bias may increase.
