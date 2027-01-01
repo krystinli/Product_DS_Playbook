@@ -3,6 +3,23 @@
 > **Level:** Experienced Product/Decision DS · **Study:** 45–60 minutes + lab  
 > **Prerequisite:** [Lesson 08: Gradient Boosting](Lesson08_Gradient_Boosting.md)
 
+## Start here — A good prediction is not necessarily a good decision
+
+<img src="assets/first_principles_09.svg" width="700" alt="A good prediction is not necessarily a good decision">
+
+Imagine 100 riders, of whom 10 will churn. A model flags 20 riders; six actually churn. Of the ten churners, it catches six and misses four. Precision is 6/20 = 30%; recall is 6/10 = 60%. Precision describes how trustworthy a flag is; recall describes how much of the problem you catch.
+
+A score can serve three different purposes. Ranking orders riders by risk. Calibration asks whether a predicted 20% risk corresponds to approximately 20 events per 100 similar predictions. Thresholding converts a score into a decision. AUC measures ranking, not whether the numerical probabilities are accurate.
+
+For example, if 100 riders each have predicted probability 0.2 and 20 actually churn, that group is well calibrated. If only five churn, the model overpredicts risk. Calibration must be assessed across many groups, not one individual.
+
+Feature engineering turns raw records into inputs available at the prediction timestamp. A ride count from the next seven days is not a valid feature for predicting those same seven days. A neural network learns intermediate features through layers; a tree learns groups through questions; clustering finds groups without outcome labels. These methods solve different problems even when they use the same data.
+
+**Check yourself:** If two models rank every rider identically but one predicts twice the true risk, can their AUC be equal? Yes. Their calibration and expected-value decisions can differ.
+
+---
+
+
 ## 9.0 Connect the pieces: fit, generalization and decision quality
 
 We have learned how to optimize model parameters, detect overfitting, use regularization and train ensembles. But a predictive model is useful only if its **target, features, metrics and deployment decision** match the product question.
