@@ -87,6 +87,8 @@ Pure information gain can favor high-cardinality categorical variables if an alg
 
 ## 7.4 Gini impurity: an alternative
 
+<img src="assets/entropy_gini.svg" width="700" alt="Plots of binary entropy and Gini impurity against the positive class share, each peaking at one half.">
+
 Another common classification criterion is
 
 $$
@@ -152,7 +154,7 @@ $B$ is the number of trees, and $T_b(x)$ is tree $b$'s prediction. For predicted
 If each tree has variance $\sigma^2$ and distinct trees have pairwise correlation $\rho$ (stylized equal-variance setting), variance of their average is
 
 $$
-\operatorname{Var}(\bar T)=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2.
+\mathrm{Var}(\bar T)=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2.
 $$
 
 When $\rho$ is close to 1, even thousands of trees provide little averaging benefit. **Random forests** therefore reduce correlation using randomly sampled candidate features at splits in addition to bootstrap samples.
