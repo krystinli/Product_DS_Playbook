@@ -20,9 +20,7 @@ An Andrew Ng-style diagnostic sequence starts by identifying whether the problem
 For fitted model $\hat f_{\theta}$ and validation data of size $m_{\mathrm{cv}}$, the empirical validation risk is
 
 $$
-\widehat R_{\mathrm{cv}}=
-\frac{1}{m_{\mathrm{cv}}}\sum_{i=1}^{m_{\mathrm{cv}}}
-\ell\!\left(y^{(i)},\hat f_\theta(x^{(i)})\right).
+\widehat R_{\mathrm{cv}}= \frac{1}{m_{\mathrm{cv}}}\sum_{i=1}^{m_{\mathrm{cv}}} \ell(y^{(i)},\hat f_\theta(x^{(i)})).
 $$
 
 Here $\ell$ is the chosen per-example loss, $x^{(i)}$ the feature vector, $y^{(i)}$ the true outcome, and $m_{\mathrm{cv}}$ the number of validation examples.
@@ -77,11 +75,7 @@ Training and validation error play different roles.
 Under squared loss at a fixed feature vector $\mathbf x$, a stylized bias–variance decomposition is
 
 $$
-E\!\left[(Y-\hat f(\mathbf x))^2\right]
-=
-\left(E[\hat f(\mathbf x)]-f(\mathbf x)\right)^2
-+\mathrm{Var}\!\left(\hat f(\mathbf x)\right)
-+\sigma^2(\mathbf x).
+E[(Y-\hat f(\mathbf x))^2] = (E[\hat f(\mathbf x)]-f(\mathbf x))^2 +\mathrm{Var}(\hat f(\mathbf x)) +\sigma^2(\mathbf x).
 $$
 
 The three terms represent squared bias, estimator variance across training sets, and irreducible conditional outcome noise. The decomposition assumes the model estimation randomness and new outcome noise are independent.
