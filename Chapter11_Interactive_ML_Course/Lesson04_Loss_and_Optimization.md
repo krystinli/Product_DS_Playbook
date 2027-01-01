@@ -37,15 +37,13 @@ Here $\theta$ is a vector containing unknown parameters; $J$ maps candidate para
 For $m$ observations and $n$ features, a linear model predicts
 
 $$
-f_{\mathbf w,b}(\mathbf x^{(i)})=\mathbf w^\top\mathbf x^{(i)}+b
-=\sum_{j=1}^{n}w_jx_j^{(i)}+b.
+f_{\mathbf w,b}(\mathbf x^{(i)})=\mathbf w^\top\mathbf x^{(i)}+b =\sum_{j=1}^{n}w_jx_j^{(i)}+b.
 $$
 
 Here $w_j$ is the coefficient of feature $j$, $x_j^{(i)}$ its value for observation $i$, and $b$ the intercept. A standard Andrew Ng-style convention defines the cost
 
 $$
-\boxed{J(\mathbf w,b)=\frac{1}{2m}\sum_{i=1}^{m}
-\left(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)}\right)^2}.
+\boxed{J(\mathbf w,b)=\frac{1}{2m}\sum_{i=1}^{m} (f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2}.
 $$
 
 The factor $1/2$ is a convenience: differentiation cancels the 2. It **does not** change the minimizing parameters. Some libraries report MSE with $1/m$ instead.
@@ -67,10 +65,7 @@ $$
 Define the error $e^{(i)}=wx^{(i)}+b-y^{(i)}$. Using the chain rule,
 
 $$
-\frac{\partial J}{\partial w}
-=\frac{1}{m}\sum_{i=1}^{m}e^{(i)}x^{(i)},\qquad
-\frac{\partial J}{\partial b}
-=\frac{1}{m}\sum_{i=1}^{m}e^{(i)}.
+\frac{\partial J}{\partial w} =\frac{1}{m}\sum_{i=1}^{m}e^{(i)}x^{(i)},\; \frac{\partial J}{\partial b} =\frac{1}{m}\sum_{i=1}^{m}e^{(i)}.
 $$
 
 **Interpretation:** A positive error means overprediction. If that observation also has a large positive feature value, it pushes the slope gradient upward, telling gradient descent to lower $w$.
@@ -87,8 +82,7 @@ The next step must compute both new gradients using the *same* current parameter
 For many features, using a design matrix $X$ with rows $\mathbf x^{(i)\top}$ and $\mathbf e=X\mathbf w+b\mathbf1-\mathbf y$,
 
 $$
-\nabla_{\mathbf w}J=\frac{X^\top\mathbf e}{m},
-\qquad \frac{\partial J}{\partial b}=\frac{\mathbf1^\top\mathbf e}{m}.
+\nabla_{\mathbf w}J=\frac{X^\top\mathbf e}{m}, \; \frac{\partial J}{\partial b}=\frac{\mathbf1^\top\mathbf e}{m}.
 $$
 
 This is why **vectorization** is so valuable in NumPy: operations on the full array replace slow explicit Python loops.
@@ -134,8 +128,7 @@ A small learning rate makes slow progress; an overly large rate can oscillate or
 A finite-difference gradient check for parameter $\theta_j$ is
 
 $$
-\frac{\partial J}{\partial\theta_j}
-\approx\frac{J(\theta+h\mathbf e_j)-J(\theta-h\mathbf e_j)}{2h},
+\frac{\partial J}{\partial\theta_j} \approx\frac{J(\theta+h\mathbf e_j)-J(\theta-h\mathbf e_j)}{2h},
 $$
 
 where $\mathbf e_j$ is a unit vector and $h$ is a small perturbation, such as $10^{-5}$. This is a **debugging check**, not a preferred training algorithm.
@@ -167,7 +160,7 @@ Linear regression with squared loss is convex in $\mathbf w,b$. Logistic regress
 Logistic regression predicts $p^{(i)}=\sigma(\mathbf w^\top\mathbf x^{(i)}+b)$ with $\sigma(z)=1/(1+e^{-z})$. Its per-example binary cross-entropy is
 
 $$
-\ell(y,p)=-\left[y\log p+(1-y)\log(1-p)\right].
+\ell(y,p)=-[y\log p+(1-y)\log(1-p)].
 $$
 
 If $y=1$ and $p=0.9$, loss is $-\log(0.9)\approx0.105$; predicting $p=0.1$ costs $-\log(0.1)\approx2.303$. A confidently wrong prediction is penalized strongly.
@@ -175,16 +168,13 @@ If $y=1$ and $p=0.9$, loss is $-\log(0.9)\approx0.105$; predicting $p=0.1$ costs
 For the average cross-entropy over $m$ independent labeled examples:
 
 $$
-J(\mathbf w,b)=-\frac1m\sum_{i=1}^m
-\left[y^{(i)}\log p^{(i)}+(1-y^{(i)})\log(1-p^{(i)})\right].
+J(\mathbf w,b)=-\frac1m\sum_{i=1}^m [y^{(i)}\log p^{(i)}+(1-y^{(i)})\log(1-p^{(i)})].
 $$
 
 This comes from the **Bernoulli likelihood**, not an arbitrary preference for logarithms. Differentiating through the sigmoid gives the elegant gradient
 
 $$
-\frac{\partial J}{\partial w_j}=\frac1m\sum_i(p^{(i)}-y^{(i)})x_j^{(i)},
-\qquad
-\frac{\partial J}{\partial b}=\frac1m\sum_i(p^{(i)}-y^{(i)}).
+\frac{\partial J}{\partial w_j}=\frac1m\sum_i(p^{(i)}-y^{(i)})x_j^{(i)}, \; \frac{\partial J}{\partial b}=\frac1m\sum_i(p^{(i)}-y^{(i)}).
 $$
 
 The formulas resemble linear regression, but the prediction errors now use *probabilities*. In numerical code, use stable "loss from logits" implementations or clipping; naive $\log(0)$ causes infinities.
