@@ -109,9 +109,7 @@ Gradient boosting can be described using first derivatives; optimized implementa
 For a current logit $F_i$, define
 
 $$
-g_i=\frac{\partial\ell(y_i,F_i)}{\partial F_i},
-\qquad
-h_i=\frac{\partial^2\ell(y_i,F_i)}{\partial F_i^2}.
+g_i=\frac{\partial\ell(y_i,F_i)}{\partial F_i}, \; h_i=\frac{\partial^2\ell(y_i,F_i)}{\partial F_i^2}.
 $$
 
 For binary logistic loss, $g_i=p_i-y_i$ and $h_i=p_i(1-p_i)$. XGBoost-style methods use these derivatives to approximate the objective around current scores, select efficient tree splits, and compute leaf weights, together with explicit complexity penalties.
