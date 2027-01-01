@@ -39,7 +39,9 @@ Here $p_k$ is the share of samples belonging to class $k$, and $0\log 0$ is defi
 
 For a binary node with 50% positive and 50% negative:
 
-$$H=-0.5\log_2(0.5)-0.5\log_2(0.5)=1.$$
+$$
+H=-0.5\log_2(0.5)-0.5\log_2(0.5)=1.
+$$
 
 For a pure node, e.g., 100% positive, entropy is $0$. The maximum is at balanced classes; a mixed node has greater uncertainty.
 
@@ -58,11 +60,7 @@ For a pure node, e.g., 100% positive, entropy is $0$. The maximum is at balanced
 A split is attractive when it reduces entropy in a *weighted* sense:
 
 $$
-\boxed{
-IG=H(\text{parent})
--\frac{m_L}{m_P}H(\text{left})
--\frac{m_R}{m_P}H(\text{right})
-}.
+\boxed{ IG=H(\text{parent}) -\frac{m_L}{m_P}H(\text{left}) -\frac{m_R}{m_P}H(\text{right}) }.
 $$
 
 $m_P$ is the number of rows in the parent; $m_L$ and $m_R$ are counts in the two children. We weight child entropies because a split that isolates one row should not get the same credit as a split organizing half the population.
@@ -77,7 +75,9 @@ A proposed binary split creates:
 
 Hence
 
-$$IG=1-\frac5{10}(0.722)-\frac5{10}(0.722)\approx0.278\text{ bits}.$$
+$$
+IG=1-\frac5{10}(0.722)-\frac5{10}(0.722)\approx0.278\text{ bits}.
+$$
 
 We prefer a different candidate split if it yields higher gain, subject to leaf-size and other constraints.
 
