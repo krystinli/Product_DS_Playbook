@@ -15,12 +15,14 @@ We are intentionally skipping Lessons 01–03 because those were previously stud
 | [06 — Regularization](Lesson06_Regularization.md) | How we prevent overfitting | **L2 derivation**, L1/L2/Elastic Net; regularized logistic gradients; scaling; hyperparameter diagnosis; early stopping |
 | [07 — Trees and Random Forests](Lesson07_Trees_and_Random_Forests.md) | How nonlinear models partition data | **Entropy and information gain**; Gini; threshold selection; pruning; **bagging**; bootstrap, OOB, forest variance |
 | [08 — Gradient Boosting](Lesson08_Gradient_Boosting.md) | How ensembles correct errors | **Residual boosting**; negative gradients; logistic logits; second-order updates; **XGBoost**; tuning and early stopping |
-| [09 — Features and Evaluation](Lesson09_Model_Evaluation.md) | How to evaluate for product decisions | Prediction contracts; precision/recall; ROC/PR; calibration; threshold utility; error slicing; **softmax, neural networks and SVM bridge** |
+| [09 — Features and Evaluation](Lesson09_Model_Evaluation.md) | How to evaluate for product decisions | Prediction contracts; precision/recall; ROC/PR; calibration; threshold utility; error slicing; **softmax, neural networks, SVM, K-means, PCA, anomaly detection and recommenders** |
 | [10 — Causal ML and Uplift](Lesson10_Causal_ML.md) | How to choose actions, not just predict | Potential outcomes, ATE/CATE; S-/T-/X-learners; uplift evaluation; **IPS and doubly robust OPE**; cost-aware targeting |
 
 **Estimated workload:** approximately 5–7 hours of reading plus Python labs and a capstone. Each numbered lesson is deliberately longer than a five-minute flashcard. Read it in small sections instead of rushing the formulas.
 
 ## Teaching design
+
+Each chapter uses its own diagrams where helpful (five clean SVG illustrations are stored under [assets](assets/)). The figures use explicit adjustable Markdown HTML image widths.
 
 Every chapter follows a cumulative sequence:
 
