@@ -95,6 +95,8 @@ This is why **vectorization** is so valuable in NumPy: operations on the full ar
 
 ## 4.4 Gradient descent, geometry, and convergence
 
+<img src="assets/gradient_descent.svg" width="700" alt="Correctly plotted quadratic loss curve and the sequential gradient descent iterates approaching theta equals three.">
+
 The general update is
 
 $$
