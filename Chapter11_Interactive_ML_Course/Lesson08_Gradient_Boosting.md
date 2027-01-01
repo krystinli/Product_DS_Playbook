@@ -3,6 +3,23 @@
 > **Level:** Experienced Product/Decision DS · **Study:** 40–55 minutes + lab  
 > **Prerequisite:** [Lesson 07: Decision Trees and Random Forests](Lesson07_Trees_and_Random_Forests.md)
 
+## Start here — Build an ensemble one correction at a time
+
+<img src="assets/first_principles_08.svg" width="700" alt="Build an ensemble one correction at a time">
+
+A weak learner is a model that provides a useful but limited prediction, often a shallow tree. Boosting combines many such learners. Unlike a random forest, each new learner is trained in response to the current ensemble's mistakes.
+
+Suppose three actual outcomes are 2, 4 and 9 rides. Begin with a prediction of 5 for everyone. The residuals (actual minus prediction) are −3, −1 and +4. A small tree might learn to lower predictions for the first two profiles and raise them for the third. With a learning rate of 0.5, corrections of −2, −1 and +3 produce new predictions of 4, 4.5 and 6.5. The next tree starts from these improved predictions, not from scratch.
+
+For squared loss, the residual is exactly the negative derivative with respect to prediction when using half-squared error. For other losses, the equivalent correction is called a pseudo-residual. For logistic loss, it is actual label minus predicted probability, but the correction updates the logit score. A logit is the logarithm of the odds; sigmoid converts it back to a probability.
+
+A Hessian is a second derivative: it describes how the slope itself changes. Second-order boosting uses this curvature to estimate how large a correction should be. You can understand ordinary boosting without knowing Hessians first.
+
+**Check yourself:** Why might 1,000 boosting rounds perform worse than 100? Later corrections may fit noise; use validation and early stopping.
+
+---
+
+
 ## 8.0 The missing bridge: averaging vs correcting
 
 A random forest addresses noisy trees by averaging many trees fitted mostly independently. Boosting instead trains a sequence of weak learners: the next learner focuses on what the current ensemble still predicts poorly.
