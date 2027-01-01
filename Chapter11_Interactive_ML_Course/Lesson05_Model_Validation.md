@@ -3,6 +3,31 @@
 > **Course level:** Experienced Product/Decision DS · **Suggested study:** 40–55 minutes + lab  
 > **Prerequisite:** [Lesson 04: Loss and optimization](Lesson04_Loss_and_Optimization.md).
 
+## Start here — Why a model that remembers everything can fail
+
+<img src="assets/first_principles_05.svg" width="700" alt="Why a model that remembers everything can fail">
+
+Imagine preparing for an exam by memorizing the answer key. You score perfectly on practice questions but struggle when the wording changes. A model can do the same thing. Training data teaches the model; validation data helps you choose its settings; test data is the final exam.
+
+Suppose you have 100,000 signup records. Use 60,000 to fit coefficients, 20,000 to compare models and 20,000 for one final evaluation. If predicting next month's riders, split chronologically instead of randomly mixing months.
+
+### Build intuition for bias and variance before the equation
+
+Imagine repeatedly collecting new training datasets and fitting the same algorithm. At a particular rider profile, the true average outcome is 10 rides. Three fitted models predict 6, 8 and 10. Their average is 8: the bias is −2, and squared bias is 4. Their variance (using the population convention for these three equally likely fits) is (4 + 0 + 4)/3 = 2.67. If individual outcomes also fluctuate around the true mean with noise variance 3, expected squared prediction error is 4 + 2.67 + 3 = 9.67.
+
+The expectation symbol E means an average over hypothetical repetitions. In the bias–variance formula, the fitted model changes across training datasets while the feature profile stays fixed. Irreducible noise is variation in actual outcomes even for identical measured features. More training data can reduce estimation variance but cannot eliminate genuinely unpredictable outcome noise.
+
+| Training error | Validation error | Interpretation |
+|---:|---:|---|
+| 25 | 26 | Possibly underfit, if achievable error is much lower |
+| 2 | 25 | Possibly overfit |
+| 5 | 6 | Good generalization if 6 meets the goal |
+
+**Check yourself:** Would collecting more representative data be the first thing to try for the second row? Often yes; also investigate leakage and regularization.
+
+---
+
+
 ## 5.0 Why this follows optimization
 
 We optimized a model to make its training predictions accurate. But training loss is evaluated on *observations used to tune parameters*. A model can memorize those observations without learning patterns that transfer. The next question is therefore **generalization**: how well does it predict unseen cases from the population where we intend to deploy it?
