@@ -1,65 +1,248 @@
-# Lesson 04 — Loss functions and optimization
+# Lesson 04 — Loss Functions, Gradient Descent & Optimization
 
-## From regression to learning
+> **Course level:** Experienced Product/Decision DS · **Suggested study:** 35–50 minutes + lab  
+> **Learning sequence:** Motivation → intuition → equations → hand calculation → optimization diagnostics → Product DS application → Python lab → interview practice.
 
-In linear regression we predicted a continuous outcome; in logistic regression we predicted a probability. Both require a way to judge predictions and adjust parameters. The loss defines what good means; optimization determines how to get there.
+## Where this fits
 
-### 4.1 Objective functions
+In Lessons 2 and 3 you fitted linear and logistic regression. Both make predictions using parameters; **a learning algorithm must also define what makes one set of parameters better than another**. That definition is the *objective function*. Optimization then searches for parameters minimizing it.
 
-$$\theta^*=\arg\min_\theta J(\theta)$$
+By the end, you should be able to derive a gradient, implement gradient descent from scratch, explain logistic cross-entropy, diagnose divergence, and distinguish a statistically valid objective from a product-appropriate decision criterion.
 
-Here $\theta$ is the vector of trainable parameters, $J$ is the objective, and $\arg\min$ returns the parameter values, not the minimum loss. For $J(\theta)=(\theta-3)^2+1$, the optimum is $\theta^*=3$ and the minimum loss is 1.
+## 4.1 Model, loss, cost, optimizer: four distinct objects
 
-For regression, use mean squared error (MSE):
+For a training set $\{(x^{(i)},y^{(i)})\}_{i=1}^m$:
 
-$$J(w,b)=\frac{1}{n}\sum_{i=1}^n(y_i-wx_i-b)^2$$
+| Element | Question answered | Example |
+|---|---|---|
+| Hypothesis/model $f_\theta(x)$ | What do we predict? | Rider's predicted 30-day bookings |
+| Per-example loss $\ell(y,\hat y)$ | How wrong is this prediction? | Squared error |
+| Cost/objective $J(\theta)$ | How bad is the model overall? | Average training loss + regularization |
+| Optimization algorithm | How do parameters improve? | Gradient descent, L-BFGS |
 
-$n$ counts observations, $x_i$ is the feature, $y_i$ is the target, and $w,b$ are slope and intercept. Errors of 2 and -4 give MSE $(4+16)/2=10$. Squaring penalizes large errors. MAE instead averages absolute errors; it is less sensitive to extreme observations.
+The general problem is
 
-For binary classification, use binary cross-entropy:
+$$
+\boxed{\theta^*=\underset{\theta}{\arg\min}\ J(\theta)}.
+$$
 
-$$J=-\frac1n\sum_{i=1}^n[y_i\log p_i+(1-y_i)\log(1-p_i)]$$
+Here $\theta$ is a vector containing unknown parameters; $J$ maps candidate parameters to a numerical cost; $\arg\min$ returns the **parameter choice**, whereas $\min_\theta J(\theta)$ returns the minimum **cost**.
 
-$p_i$ is the predicted positive probability and $y_i$ is 0 or 1. A positive observation predicted at 0.9 has loss 0.105; at 0.1 it has loss 2.303. Confident mistakes are expensive.
+**Hand calculation:** If $J(\theta)=(\theta-3)^2+1$, then $J(0)=10$, $J(2)=2$, and $J(3)=1$. Hence $\theta^*=3$ while the minimum cost is 1.
 
-### 4.2 Gradient descent
+> **Memorize:** Parameters are the *answer to the optimization*; the loss value measures *how good that answer is*.
 
-$$\theta_{t+1}=\theta_t-\alpha\nabla J(\theta_t)$$
+## 4.2 Squared-error loss: why linear regression uses it
 
-$t$ is the iteration, $\alpha$ is the learning rate, and the gradient is the vector of partial derivatives. Subtracting it moves locally downhill.
+For $m$ observations and $n$ features, a linear model predicts
 
-For the quadratic above, $J'(\theta)=2(\theta-3)$. Starting at 0 with learning rate 0.25 gives 1.5, then 2.25, then 2.625. Loss falls from 10 to 3.25 to 1.5625 to 1.140625.
+$$
+f_{\mathbf w,b}(\mathbf x^{(i)})=\mathbf w^\top\mathbf x^{(i)}+b
+=\sum_{j=1}^{n}w_jx_j^{(i)}+b.
+$$
 
-| Learning rate | Behavior |
-|---|---|
-| Too small | Slow convergence |
-| Appropriate | Steady decrease |
-| Too large | Overshoot or divergence |
+Here $w_j$ is the coefficient of feature $j$, $x_j^{(i)}$ its value for observation $i$, and $b$ the intercept. A standard Andrew Ng-style convention defines the cost
 
-Batch gradient descent uses all observations; stochastic uses one; mini-batch uses a subset. Feature scaling can improve conditioning and speed. Convex objectives have no suboptimal local minima; nonconvex objectives do not offer that guarantee.
+$$
+\boxed{J(\mathbf w,b)=\frac{1}{2m}\sum_{i=1}^{m}
+\left(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)}\right)^2}.
+$$
 
-### Product application
+The factor $1/2$ is a convenience: differentiation cancels the 2. It **does not** change the minimizing parameters. Some libraries report MSE with $1/m$ instead.
 
-For rider activation, cross-entropy trains a probability model. Coupon allocation is a separate decision problem: a high activation probability is not necessarily a high incremental response.
+If actual bookings are $(2,5,8)$ and predictions are $(3,4,6)$, residuals (prediction minus actual) are $(1,-1,-2)$. Sum of squared errors is 6, MSE is 2, and the half-MSE cost above equals 1.
 
-### Python lab
+**Why squared loss?** It is differentiable, convex in linear-model parameters, and strongly penalizes large misses. Under a Gaussian conditional-noise model with constant variance, minimizing squared error is also maximum likelihood estimation of the mean parameters.
 
-~~~python
-theta = 0.
-for t in range(10):
-    loss = (theta - 3)**2 + 1
-    print(t, theta, loss)
-    theta -= .25 * 2 * (theta - 3)
+**Limitation:** Bookings and spend are skewed and sometimes zero-inflated. Large outliers can dominate squared loss. Depending on the target and decisions, investigate MAE, Huber loss, count likelihoods, or transformed targets instead of choosing MSE automatically.
+
+## 4.3 Derive the gradient instead of memorizing it
+
+For one feature:
+
+$$
+J(w,b)=\frac{1}{2m}\sum_{i=1}^{m}(wx^{(i)}+b-y^{(i)})^2.
+$$
+
+Define the error $e^{(i)}=wx^{(i)}+b-y^{(i)}$. Using the chain rule,
+
+$$
+\frac{\partial J}{\partial w}
+=\frac{1}{m}\sum_{i=1}^{m}e^{(i)}x^{(i)},\qquad
+\frac{\partial J}{\partial b}
+=\frac{1}{m}\sum_{i=1}^{m}e^{(i)}.
+$$
+
+**Interpretation:** A positive error means overprediction. If that observation also has a large positive feature value, it pushes the slope gradient upward, telling gradient descent to lower $w$.
+
+For $m=2$, take $(x,y)=(1,2),(2,3)$ and initial $w=0,b=0$.
+
+- Errors: $e^{(1)}=-2$, $e^{(2)}=-3$.
+- Slope gradient: $[(-2)(1)+(-3)(2)]/2=-4$.
+- Intercept gradient: $(-2-3)/2=-2.5$.
+- With learning rate $\alpha=0.1$, **simultaneous** updates yield $w=0.4$ and $b=0.25$.
+
+The next step must compute both new gradients using the *same* current parameter values, not update $w$ before calculating the gradient for $b$.
+
+For many features, using a design matrix $X$ with rows $\mathbf x^{(i)\top}$ and $\mathbf e=X\mathbf w+b\mathbf1-\mathbf y$,
+
+$$
+\nabla_{\mathbf w}J=\frac{X^\top\mathbf e}{m},
+\qquad \frac{\partial J}{\partial b}=\frac{\mathbf1^\top\mathbf e}{m}.
+$$
+
+This is why **vectorization** is so valuable in NumPy: operations on the full array replace slow explicit Python loops.
+
+## 4.4 Gradient descent, geometry, and convergence
+
+The general update is
+
+$$
+\boxed{\theta^{(t+1)}=\theta^{(t)}-\alpha\nabla J(\theta^{(t)})}.
+$$
+
+$\nabla J$ is a vector of partial derivatives, pointing in the direction of greatest *local increase*; subtracting it moves downhill for sufficiently small $\alpha$.
+
+~~~text
+Cost J
+  │    ● initial
+  │     ╲
+  │      ●
+  │       ╲__ ● → ● optimum
+  └────────────────── parameters θ
 ~~~
 
-Try learning rates 0.01, 0.5 and 1.1. Explain why the last diverges.
+For $J(\theta)=(\theta-3)^2+1$, derivative $J'(\theta)=2(\theta-3)$. From $\theta_0=0$ with $\alpha=0.25$:
 
-### Memorize and interview practice
+| Iteration | $\theta_t$ | $J(\theta_t)$ |
+|---:|---:|---:|
+| 0 | 0 | 10 |
+| 1 | 1.5 | 3.25 |
+| 2 | 2.25 | 1.5625 |
+| 3 | 2.625 | 1.140625 |
 
-- Loss measures prediction quality; objective may also include penalties.
-- Gradient points toward steepest local increase; subtract it to descend.
-- Interview-style question: Why does feature scaling help gradient descent? Answer: it can reduce disparities in curvature, allowing more effective step sizes.
+A small learning rate makes slow progress; an overly large rate can oscillate or diverge. In the quadratic example, $\alpha>1$ causes divergence unless initialized exactly at 3; $\alpha=1$ oscillates without approaching it.
 
-**Next:** A small training loss is not proof of good future predictions. We need independent evaluation.
+**How to debug a learning algorithm:**
+1. Plot cost versus iteration; it should usually decrease for full-batch gradient descent with an appropriate rate.
+2. Print gradient norms; exploding gradients suggest instability, vanishing gradients may indicate flat regions.
+3. Check feature magnitudes and parameter initialization.
+4. Verify the gradient numerically before blaming optimization.
 
-[Back to chapter](./README.md)
+A finite-difference gradient check for parameter $\theta_j$ is
+
+$$
+\frac{\partial J}{\partial\theta_j}
+\approx\frac{J(\theta+h\mathbf e_j)-J(\theta-h\mathbf e_j)}{2h},
+$$
+
+where $\mathbf e_j$ is a unit vector and $h$ is a small perturbation, such as $10^{-5}$. This is a **debugging check**, not a preferred training algorithm.
+
+## 4.5 Feature scaling and efficient optimization
+
+A narrow elongated cost contour makes gradient descent zig-zag. When one feature is measured in dollars and another in percentages, the numerical conditioning can become poor.
+
+A common standardization is
+
+$$
+z_j=\frac{x_j-\mu_j}{s_j},
+$$
+
+where $\mu_j$ and $s_j$ are the training mean and standard deviation for feature $j$. Fit these quantities **on training data only** and reuse them for validation and inference.
+
+| Method | Uses | Typical trade-off |
+|---|---|---|
+| Batch gradient descent | All $m$ rows per step | Stable gradient, expensive for huge data |
+| Stochastic gradient descent | One row per step | Fast noisy updates |
+| Mini-batch gradient descent | $B$ rows | Practical compute/noise balance |
+| L-BFGS / Newton-type | Curvature estimates | Often good for moderate convex problems |
+| Adam | Adaptive first/second moments | Common in neural networks; needs tuning |
+
+Linear regression with squared loss is convex in $\mathbf w,b$. Logistic regression with cross-entropy and linear logits is convex too, although separability without regularization can prevent a finite minimizer. Neural network optimization is generally nonconvex.
+
+## 4.6 Why logistic regression needs cross-entropy
+
+Logistic regression predicts $p^{(i)}=\sigma(\mathbf w^\top\mathbf x^{(i)}+b)$ with $\sigma(z)=1/(1+e^{-z})$. Its per-example binary cross-entropy is
+
+$$
+\ell(y,p)=-\left[y\log p+(1-y)\log(1-p)\right].
+$$
+
+If $y=1$ and $p=0.9$, loss is $-\log(0.9)\approx0.105$; predicting $p=0.1$ costs $-\log(0.1)\approx2.303$. A confidently wrong prediction is penalized strongly.
+
+For the average cross-entropy over $m$ independent labeled examples:
+
+$$
+J(\mathbf w,b)=-\frac1m\sum_{i=1}^m
+\left[y^{(i)}\log p^{(i)}+(1-y^{(i)})\log(1-p^{(i)})\right].
+$$
+
+This comes from the **Bernoulli likelihood**, not an arbitrary preference for logarithms. Differentiating through the sigmoid gives the elegant gradient
+
+$$
+\frac{\partial J}{\partial w_j}=\frac1m\sum_i(p^{(i)}-y^{(i)})x_j^{(i)},
+\qquad
+\frac{\partial J}{\partial b}=\frac1m\sum_i(p^{(i)}-y^{(i)}).
+$$
+
+The formulas resemble linear regression, but the prediction errors now use *probabilities*. In numerical code, use stable "loss from logits" implementations or clipping; naive $\log(0)$ causes infinities.
+
+## 4.7 Beyond training loss: regularization and decision value
+
+The optimization objective can include a penalty:
+
+$$
+J_{\text{total}}(\theta)=J_{\text{data}}(\theta)+\lambda\Omega(\theta).
+$$
+
+$\Omega$ discourages complexity and $\lambda\ge0$ controls its strength. We will derive this properly in Lesson 06.
+
+At Lyft, a cross-entropy-optimized model may rank likely coupon redeemers accurately. That does **not** establish a coupon's causal incrementality or maximize bookings per coupon dollar. **Prediction loss, statistical calibration, and business policy value are different criteria.**
+
+## 4.8 Hands-on: gradient descent from scratch
+
+~~~python
+import numpy as np
+
+x = np.array([1., 2., 3., 4.])
+y = np.array([2., 3., 4., 5.])
+w, b, lr = 0., 0., 0.05
+history = []
+
+for step in range(300):
+    err = w * x + b - y
+    cost = (err @ err) / (2 * len(x))
+    dw = np.mean(err * x)
+    db = np.mean(err)
+    history.append(cost)
+    w_new = w - lr * dw
+    b_new = b - lr * db
+    w, b = w_new, b_new
+
+print("w,b:", w, b, "cost:", history[-1])
+# Extension: graph history and compare lr=0.005, 0.05 and 0.5.
+# Extension: finite-difference-check dw and db.
+~~~
+
+Expected limiting solution is $w=1,b=1$; the exact 300-step values depend on step size and conditioning.
+
+**Challenge:** Make the observations noisy and add a single large outlier. Compare MSE with MAE. Which has greater sensitivity to that outlier, and why?
+
+## 4.9 Interview corner — answer before revealing
+
+1. **Why is the cost often divided by $2m$?** Because its derivative becomes cleaner; the scaling leaves the optimizer's minimizer unchanged.
+2. **Why does a convex cost matter?** Every local minimum is global; this does not by itself guarantee finite optimizer convergence or a unique minimum.
+3. **Why is logistic cross-entropy preferred to square loss for standard logistic regression?** It matches the Bernoulli probabilistic model and produces a convex objective for linear logits.
+4. **How would you debug training loss that suddenly becomes NaN?** Inspect step size, feature scales, extreme logits, invalid logarithms, data types, missing values, and gradient magnitudes.
+5. **Do minimum training loss and best targeting policy coincide?** No. Predictive fit does not encode treatment effects, costs, or capacity.
+
+### Memorize
+
+**Cost $\neq$ optimization $\neq$ business value.** Remember the chain rule for the OLS gradient, the gradient update, why the factor $1/2$ appears, and why logistic regression uses log loss.
+
+### Transition to Lesson 05
+
+Even if optimization perfectly minimizes training loss, a model may perform badly on new riders or in a future product release. [Next: Model validation →](Lesson05_Model_Validation.md)
+
+---
+**Further reading:** [Andrew Ng / DeepLearning.AI Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction). This is an original companion explanation, not reproduced course material.
