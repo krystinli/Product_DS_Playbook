@@ -2,6 +2,35 @@
 
 **Machine Learning 101 · 30–40 minutes · Learn from first principles**
 
+## Study progress checklist
+
+Check off each section as you finish it. Click any section title to jump directly to it. To save your progress, edit this Markdown file and commit the checkbox changes (`[ ]` → `[x]`).
+
+- [ ] [5.1 Learning versus memorizing](#51-learning-versus-memorizing)
+- [ ] [5.2 Underfitting versus overfitting](#52-underfitting-versus-overfitting)
+- [ ] [5.3 Training, validation and test datasets](#53-training-validation-and-test-datasets)
+- [ ] [5.4 How model selection works](#54-how-model-selection-works)
+- [ ] [5.5 What is bias?](#55-what-is-bias)
+- [ ] [5.6 What is variance?](#56-what-is-variance)
+- [ ] [5.7 Bias and variance together](#57-bias-and-variance-together)
+- [ ] [5.8 Irreducible error: why no model is perfect](#58-irreducible-error-why-no-model-is-perfect)
+- [ ] [5.9 The bias–variance decomposition](#59-the-biasvariance-decomposition)
+- [ ] [5.10 The bias–variance trade-off](#510-the-biasvariance-trade-off)
+- [ ] [5.11 Diagnosing high bias and high variance](#511-diagnosing-high-bias-and-high-variance)
+- [ ] [5.12 Learning curves: should we collect more data?](#512-learning-curves-should-we-collect-more-data)
+- [ ] [5.13 A systematic model-improvement framework](#513-a-systematic-model-improvement-framework)
+- [ ] [5.14 Cross-validation](#514-cross-validation)
+- [ ] [5.15 Product DS: choose the right data split](#515-product-ds-choose-the-right-data-split)
+- [ ] [5.16 Data leakage](#516-data-leakage)
+- [ ] [5.17 Data distribution mismatch](#517-data-distribution-mismatch)
+- [ ] [5.18 Error analysis: choosing what to improve](#518-error-analysis-choosing-what-to-improve)
+- [ ] [5.19 Hands-on Python: observe overfitting](#519-hands-on-python-observe-overfitting)
+- [ ] [5.20 Things to memorize](#520-things-to-memorize)
+- [ ] [5.21 Interview preparation](#521-interview-preparation)
+- [ ] [5.22 Knowledge checkpoint](#522-knowledge-checkpoint)
+
+---
+
 In Lesson 4, we opened the black box of \`model.fit()\`. We learned how a machine makes predictions, calculates loss, computes gradients and repeatedly updates parameters to minimize training cost.
 
 $$
