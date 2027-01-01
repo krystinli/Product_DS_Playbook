@@ -153,7 +153,7 @@ The trade-off is explicit: larger $\lambda$ favors smaller coefficients, even if
 Suppose features are:
 
 - Total spending in dollars: $0$ to $10,000.
-- Last-28-day ride frequency: $0$ to $50$.
+- Last-28-day ride frequency: 0 to 50 rides.
 - Airport ride indicator: 0 or 1.
 
 Penalizing raw coefficients without considering units can make equivalent predictive functions receive very different penalties after feature rescaling.
@@ -199,7 +199,7 @@ Recall the conceptual decomposition:
 
 $$
 E[(Y-\hat f(x))^2]
-=\operatorname{Bias}(\hat f(x))^2+\operatorname{Var}(\hat f(x))+\sigma^2.
+=\mathrm{Bias}(\hat f(x))^2+\mathrm{Var}(\hat f(x))+\sigma^2.
 $$
 
 As regularization strengthens, estimator variance often decreases but bias may increase.
