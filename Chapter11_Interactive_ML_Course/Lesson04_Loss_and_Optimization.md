@@ -6,8 +6,8 @@
 
 Check off each section as you finish it. Click any section title to jump directly to it. To save your progress, edit this Markdown file and commit the checkbox changes (`[ ]` → `[x]`).
 
-- [ ] [4.1 The three building blocks of machine learning](#41-the-three-building-blocks-of-machine-learning)
-- [ ] [4.2 Let's train a tiny model from scratch](#42-lets-train-a-tiny-model-from-scratch)
+- [x] [4.1 The three building blocks of machine learning](#41-the-three-building-blocks-of-machine-learning)
+- [x] [4.2 Let's train a tiny model from scratch](#42-lets-train-a-tiny-model-from-scratch)
 - [ ] [4.3 What is a loss function?](#43-what-is-a-loss-function)
 - [ ] [4.4 Visualizing the cost function](#44-visualizing-the-cost-function)
 - [ ] [4.5 What is a gradient?](#45-what-is-a-gradient)
