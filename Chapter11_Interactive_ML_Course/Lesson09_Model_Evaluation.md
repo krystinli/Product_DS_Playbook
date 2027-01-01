@@ -242,6 +242,46 @@ where $y_i\in\{-1,+1\}$ and $C$ controls the penalty for margin violations. SVM 
 
 These additions are concise bridges, not a substitute for a dedicated neural-network or SVM chapter.
 
+### Companion bridge: unsupervised learning, anomaly detection and recommenders
+
+The original Andrew Ng course also featured **K-means, principal component analysis (PCA), anomaly detection and recommender systems**. They are not the core subject of Lesson 09, but the same objective–validation reasoning applies.
+
+**K-means clustering:** Given feature vectors $\mathbf x^{(1)},\ldots,\mathbf x^{(m)}$ and $K$ clusters, optimize both centroid positions $\boldsymbol\mu_k$ and assignments $c_i$:
+
+$
+\min_{\{c_i\},\{\boldsymbol\mu_k\}}
+\sum_{i=1}^{m}\left\|\mathbf x^{(i)}-\boldsymbol\mu_{c_i}\right\|_2^2.
+$
+
+The assignment $c_i$ chooses a cluster from 1 through $K$; $\boldsymbol\mu_{c_i}$ is the centroid of that cluster. The squared Euclidean norm adds squared distances across features. Unlike logistic regression, there is **no label $y_i$**. For rider segmentation, standardize ride frequency and monetary spend, or dollars can dominate the distance. The algorithm alternates nearest-centroid assignment with averaging the members of each cluster; the result depends on initialization. Choosing $K$ solely by minimizing training inertia would always favor more clusters, so consider elbow/silhouette analysis and usefulness to the business.
+
+**PCA for dimensionality reduction:** Standardize or center features appropriately and compute directions of maximum variance. For centered $\mathbf X\in\mathbb R^{m\times n}$, the top principal direction can be described as
+
+$
+\mathbf v_1=\arg\max_{\|\mathbf v\|_2=1}
+\mathbf v^\top\left(\frac{\mathbf X^\top\mathbf X}{m}\right)\mathbf v.
+$
+
+$\mathbf v$ is a unit vector, and the matrix is a covariance-like quantity (using $m$ rather than $m-1$). PCA is **unsupervised**: maximum variance does not guarantee maximum prediction power. It can help compress highly correlated behavioral signals, but it may sacrifice interpretability.
+
+**Gaussian anomaly detection:** Fit a distribution to normal behavior and flag events with unusually low likelihood:
+
+$
+\text{flag }x\text{ if }p(x)<\varepsilon,
+$
+
+where $p(x)$ is a modeled data density and $\varepsilon$ is an operating threshold. In payment risk, density-based anomalies can surface unexpected transaction patterns; tune the threshold on labeled validation examples when available. A low likelihood is **not** automatically fraud.
+
+**Collaborative filtering / matrix factorization:** Represent rider and item preferences with latent vectors. For user $u$ and item $j$,
+
+$
+\hat r_{uj}=\mathbf p_u^\top\mathbf q_j+b_u+b_j+\mu,
+$
+
+where $\mathbf p_u,\mathbf q_j$ are learned latent factors and $b_u,b_j,\mu$ are user/item/global baselines. Learn factors by minimizing observed-interaction errors plus regularization. This idea underlies many recommendation systems; evaluation must respect missing-not-at-random exposure and time ordering.
+
+**Takeaway:** Whether learning regression coefficients, clusters, components, anomalies or latent factors, first define the **objective** and then ask whether its evaluation reflects the **decision** you will make.
+
 ## 9.9 Python lab: ranking vs calibration vs decisions
 
 ~~~python
