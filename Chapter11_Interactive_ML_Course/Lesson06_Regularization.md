@@ -1,310 +1,553 @@
-# Lesson 06 — Regularization, Bias–Variance Trade-off & Learning Curves
+# Lesson 6 — Regularization, Ridge & Lasso Regression
 
-> **Level:** Experienced Product/Decision DS · **Study:** 35–50 minutes + lab  
-> **Prerequisite:** [Lesson 05: Model validation](Lesson05_Model_Validation.md)
+**Machine Learning 101 · 35–45 minutes + Python lab**
 
-## Start here — Why deliberately accepting training error can help
+[Previous: Model Validation](Lesson05_Model_Validation.md) | [Next: Trees and Random Forests](Lesson07_Trees_and_Random_Forests.md)
 
-<img src="assets/first_principles_06.svg" width="700" alt="Why deliberately accepting training error can help">
+In Lesson 4, we learned how models minimize loss. In Lesson 5, we discovered that the lowest training error does not necessarily imply the best generalization. Today we connect these ideas: what if we deliberately discourage excessive complexity during training?
 
-Suppose two models predict the same riders. One uses a stable relationship between prior rides and future rides. The other also uses dozens of accidental patterns, such as arbitrary signup-day combinations. Both fit history well, but the second is more likely to fail tomorrow.
+<img src="assets/first_principles_06.svg" width="700" alt="Regularization intuition">
 
-Regularization adds a price for large coefficients. Think of the objective as two competing bills: prediction error and complexity. The optimizer must pay both.
+## 6.1 Why large coefficients can be dangerous
 
-| Coefficients | L1 penalty before scaling | L2 penalty before scaling |
+Imagine predicting monthly Lyft rides from historical rides and price checks, measured on comparable scales.
+
+$$
+\hat y=w_1x_1+w_2x_2+b
+$$
+
+Compare model A, $2x_1+3x_2$, with model B, $50x_1-45x_2$. Both predict five rides when both inputs equal one.
+
+| Second feature (first fixed at 1) | Model A | Model B |
+|---:|---:|---:|
+| 0.9 | 4.7 | 9.5 |
+| 1.0 | 5.0 | 5.0 |
+| 1.1 | 5.3 | 0.5 |
+
+Model B is sensitive to small changes. Large offsetting weights can arise from correlated features or noise. Large weights are not inherently wrong: units and the true relationship matter.
+
+## 6.2 What is regularization?
+
+Regularization introduces constraints or penalties during training to improve generalization.
+
+$$
+J_{\mathrm{reg}}=J_{\mathrm{data}}+\lambda R(\mathbf w)
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $J_{\mathrm{data}}$ | Prediction loss |
+| $\mathbf w$ | Vector of feature coefficients |
+| $R(\mathbf w)$ | Penalty function |
+| $\lambda$ | Nonnegative hyperparameter controlling penalty strength |
+
+At zero penalty we recover the original objective. Increasing the penalty makes large weights less attractive. The optimizer may accept worse training predictions for more stable unseen predictions.
+
+## 6.3 How regularization prevents overfitting
+
+A polynomial model can capture complex relationships:
+
+$$
+\hat y=b+w_1x+w_2x^2+\cdots+w_9x^9
+$$
+
+Higher-order terms may chase noise. Shrinking their weights can suppress unnecessary fluctuations without removing the entire feature architecture.
+
+<img src="assets/lesson06_complexity.svg" width="700" alt="Schematic weak, moderate and excessive regularization">
+
+| Strength | Bias | Variance |
+|---|---|---|
+| Too little | Often low | Often high |
+| Appropriate | Balanced | Balanced |
+| Too much | Often high | Often low |
+
+# Part I — Ridge regression (L2)
+
+## 6.4 What is L2 regularization?
+
+Ridge penalizes the sum of squared coefficients.
+
+$$
+R(\mathbf w)=\sum_{j=1}^{n}w_j^2
+$$
+
+Here $j$ indexes the features and $n$ is the feature count. For weights (2, −3, 4), the penalty is $4+9+16=29$. Doubling a weight quadruples its squared penalty.
+
+<img src="assets/lesson06_penalties.svg" width="700" alt="L1 absolute-value and L2 squared penalty curves">
+
+## 6.5 The Ridge cost function
+
+Using the scaling convention common in Andrew Ng's introductory material:
+
+$$
+J(\mathbf w,b)=\frac{1}{2m}\left[\sum_{i=1}^{m}(\hat y^{(i)}-y^{(i)})^2+\lambda\sum_{j=1}^{n}w_j^2\right]
+$$
+
+The first sum runs over $m$ observations; the second runs over $n$ coefficients. The intercept is usually unpenalized: we want to control feature sensitivity, not force the baseline prediction toward zero.
+
+## 6.6 Worked example: choosing between models
+
+| Component | Model A | Model B |
 |---|---:|---:|
-| (3, 4) | 7 | 25 |
-| (1, 2) | 3 | 5 |
-| (0, 2) | 2 | 4 |
+| Training RSS | 100 | 90 |
+| L2 penalty | 13 | 4525 |
 
-L1 adds absolute values; L2 adds squares. L2 penalizes very large weights especially strongly. L1 can produce exactly zero weights, which effectively removes those features. Neither guarantees the selected features are causal.
-
-Imagine a feature measured in dollars versus thousands of dollars. The coefficient must change by a factor of 1,000 to produce identical predictions. A penalty on the coefficient would then change even though the prediction rule is identical. This is why feature scaling matters.
-
-Start with no penalty, then increase it gradually. Training error generally rises as the penalty grows; validation error may initially fall and then rise. The best penalty is the one that works on held-out data, not the one that makes the smallest coefficients.
-
-**Check yourself:** If training and validation error are both high after increasing the penalty, what should you try? Reduce the penalty or improve model flexibility.
-
----
-
-
-## Connection from validation
-
-You now know how to detect overfitting: training error is low but validation error is substantially higher. Why does a flexible model fit the train set so well while generalizing poorly? Because training can exploit accidental patterns. **Regularization gives learning algorithms a preference for simpler parameter configurations.**
-
-Our goal is to understand the mathematics of this trade-off, not simply memorize "L1 selects features, L2 shrinks features."
-
-### Learning outcomes
-
-1. Explain underfitting and overfitting using train/CV curves.
-2. Derive regularized linear and logistic objectives and gradients.
-3. Contrast Ridge, Lasso, Elastic Net and early stopping.
-4. Diagnose whether regularization or data collection is the right remedy.
-5. Design a validation-safe regularization experiment.
-
-## 6.1 From polynomial flexibility to overfitting
-
-Imagine predicting weekly rider bookings from time since signup. A linear curve may miss the rapid early drop and long-tail plateau. A high-degree polynomial can approximate that curve—but may oscillate to pass through every noisy historical point.
-
-~~~text
-Bookings
-  │  ●        ●
-  │    ●  ●        ← smooth trend (moderate complexity)
-  │     ╲_____
-  │            ╲____
-  │ high-degree fit zigzags between every training dot
-  └──────────────────────── Weeks since signup
-~~~
-
-A high-degree polynomial is still *linear regression in its parameters*:
+Drop the common positive scaling factor for comparison:
 
 $$
-f_{\mathbf w}(x)=b+w_1x+w_2x^2+\dots+w_dx^d.
+Q=\mathrm{RSS}+\lambda\sum_j w_j^2
 $$
 
-The exponent $d$ describes the polynomial degree. Even though $x$ enters nonlinearly, coefficients $w_j$ enter linearly.
+At $\lambda=0.01$, A scores 100.13 and B scores 135.25. A wins despite worse training fit. At zero, B wins. The crossover occurs at $10/4512$, approximately 0.00222. Actual Ridge searches all possible weights, not merely these candidates.
 
-The goal is not to minimize the number of features at all costs; it is to find a model with low **future** prediction error. That's why we choose regularization using a validation set.
+## 6.7 Derive Ridge gradient descent
 
-## 6.2 Why adding a penalty works
-
-The unregularized OLS objective is
+Recall the update rule with learning rate $\alpha$:
 
 $$
-J_{\mathrm{data}}(\mathbf w,b)=\frac1{2m}\sum_{i=1}^{m} (f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2.
+w_j\leftarrow w_j-\alpha\frac{\partial J}{\partial w_j}
 $$
 
-Regularization adds a complexity penalty:
+Separate the data loss and penalty:
 
 $$
-\boxed{J_{\mathrm{reg}}(\mathbf w,b) =J_{\mathrm{data}}(\mathbf w,b)+\lambda\Omega(\mathbf w).}
+J=J_{\mathrm{data}}+\frac{\lambda}{2m}\sum_{k=1}^{n}w_k^2
 $$
 
-- $\lambda\ge 0$ controls the penalty strength.
-- $\Omega$ measures some notion of parameter complexity.
-- The intercept $b$ is typically excluded from the penalty.
-- The scale of $\lambda$ depends on the library's objective conventions, so don't compare raw values across packages without checking definitions.
-
-### Ridge / L2
-
-Using the Andrew Ng-style half-MSE convention:
+The derivative of a square is twice its argument. All other weights are constants when differentiating with respect to $w_j$.
 
 $$
-\boxed{ J_{\mathrm{Ridge}}= \frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2 +\frac{\lambda}{2m}\sum_{j=1}^{n}w_j^2 }.
+\frac{\partial J}{\partial w_j}=\frac1m\sum_{i=1}^{m}(\hat y^{(i)}-y^{(i)})x_j^{(i)}+\frac{\lambda}{m}w_j
 $$
 
-The second term penalizes the *sum of squared* coefficients. If $(w_1,w_2)=(3,4)$, the sum of squares is 25; the Ridge penalty at $\lambda=2,m=10$ is $2(25)/(2\cdot10)=2.5$.
-
-Differentiate w.r.t. each $w_j$:
+Substitute into the update and rearrange:
 
 $$
-\frac{\partial J_{\mathrm{Ridge}}}{\partial w_j} =\underbrace{\frac1m\sum_i (f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})x_j^{(i)}}_{\text{data gradient}} +\underbrace{\frac{\lambda}{m}w_j}_{\text{shrinkage}}.
+w_j\leftarrow\left(1-\frac{\alpha\lambda}{m}\right)w_j-\alpha\frac{\partial J_{\mathrm{data}}}{\partial w_j}
 $$
 
-The intercept gradient is unchanged because $b$ is not penalized. In gradient descent, the extra term gradually nudges $w_j$ toward zero: **weight decay**.
+The data gradient improves fit; the penalty gradient pulls toward zero. With a suitable learning rate this is weight shrinkage (weight decay in this gradient-descent setting). The intercept update is unchanged.
 
-### Lasso / L1
+## 6.8 Worked gradient update
 
-$$
-J_{\mathrm{Lasso}}= \frac1{2m}\sum_i(f_{\mathbf w,b}(\mathbf x^{(i)})-y^{(i)})^2 +\frac{\lambda}{m}\sum_{j=1}^{n}|w_j|.
-$$
+Suppose $w=5$, data gradient −1, learning rate 0.1 and ten observations.
 
-The absolute value has a sharp point at zero. Under suitable conditions, optimization lands exactly on zero for some coefficients, creating **sparse models**.
+| Lambda | Penalty gradient | Combined gradient | New weight |
+|---:|---:|---:|---:|
+| 0 | 0 | −1 | 5.1 |
+| 2 | 1 | 0 | 5.0 |
+| 4 | 2 | 1 | 4.9 |
+| 9 | 4.5 | 3.5 | 4.65 |
 
-A useful geometric picture:
+Regularization does not guarantee that every weight shrinks at every step. The two gradients compete.
 
-~~~text
-Ridge feasible region:   ○ smooth circle
-Lasso feasible region:   ◇ diamond with corners on axes
-Optimal loss contour touches region at the boundary.
-Lasso corners often yield a zero coefficient.
-~~~
+## 6.9 Ridge closed-form solution
 
-This describes the equivalent constrained formulation, with the correspondence between penalty and constraint depending on the data and parameters.
-
-### Elastic Net
+Assume centered features and target, handling the intercept separately. Let $X$ be the observation-by-feature matrix, $\mathbf y$ the outcomes, and $I$ the feature-sized identity matrix.
 
 $$
-J_{\mathrm{EN}}=J_{\mathrm{data}} +\lambda_1\sum_j|w_j|+\frac{\lambda_2}{2}\sum_jw_j^2.
-$$
-
-Combining L1 and L2 helps when there are groups of correlated predictors, providing shrinkage and some sparsity.
-
-## 6.3 Numerical example: Ridge stabilizes a coefficient
-
-Suppose a fitted univariate least-squares problem (after centering data) simplifies to:
-
-$$
-J(w)=(w-5)^2+\lambda w^2.
+Q(\mathbf w)=\frac12\|\mathbf y-X\mathbf w\|_2^2+\frac{\lambda}{2}\|\mathbf w\|_2^2
 $$
 
 Differentiate:
 
 $$
-\frac{dJ}{dw}=2(w-5)+2\lambda w=0.
+\nabla Q=X^\top(X\mathbf w-\mathbf y)+\lambda\mathbf w
 $$
 
-Solve:
+Set the gradient to zero and rearrange:
 
 $$
-\boxed{w^*=\frac5{1+\lambda}}.
+(X^\top X+\lambda I)\mathbf w=X^\top\mathbf y
 $$
 
-| $\lambda$ | Optimal $w^*$ | Interpretation |
-|---:|---:|---|
-| 0 | 5 | No shrinkage |
-| 0.25 | 4 | Modest shrinkage |
-| 1 | 2.5 | Stronger shrinkage |
-| 4 | 1 | Very strong shrinkage |
+Therefore:
 
-The trade-off is explicit: larger $\lambda$ favors smaller coefficients, even if the data alone would prefer $w=5$.
+$$
+\hat{\mathbf w}_{\mathrm{ridge}}=(X^\top X+\lambda I)^{-1}X^\top\mathbf y
+$$
 
-**Caution:** The exact formula above is for a simplified toy objective, not an arbitrary multi-feature Ridge problem.
+Compare with OLS, $(X^\top X)^{-1}X^\top\mathbf y$. Ridge adds a positive value to the diagonal. For positive lambda the matrix is positive definite, even if the original matrix is singular.
 
-## 6.4 Scaling before regularization
+<img src="assets/lesson06_matrix.svg" width="700" alt="Adding lambda to the diagonal of a singular matrix">
 
-Suppose features are:
+In implementation solve the linear system rather than explicitly inverting the matrix.
 
-- Total spending in dollars: $0$ to $10,000.
-- Last-28-day ride frequency: 0 to 50 rides.
-- Airport ride indicator: 0 or 1.
+## 6.10 Ridge and multicollinearity
 
-Penalizing raw coefficients without considering units can make equivalent predictive functions receive very different penalties after feature rescaling.
+At Capital One, outstanding balance, revolving balance, utilization and average recent balance may measure similar financial behavior. OLS can assign large opposing coefficients to correlated features. Ridge often shares predictive weight more smoothly and reduces sampling variability. It does not establish causal importance.
+
+# Part II — Lasso regression (L1)
+
+## 6.11 What is L1 regularization?
+
+Lasso means Least Absolute Shrinkage and Selection Operator.
+
+$$
+R(\mathbf w)=\sum_{j=1}^{n}|w_j|
+$$
+
+For (2, −3, 4), the penalty is 9, versus 29 for the unscaled L2 penalty. The important distinction is the sharp corner at zero in the L1 curve.
+
+<img src="assets/lesson06_penalties.svg" width="700" alt="Compare the sharp L1 corner with the smooth L2 curve">
+
+## 6.12 The Lasso objective
+
+$$
+J=\frac1{2m}\sum_{i=1}^{m}(\hat y^{(i)}-y^{(i)})^2+\lambda\sum_{j=1}^{n}|w_j|
+$$
+
+This scaling convention differs from the Ridge convention above; numerical lambda values are not directly comparable.
+
+For positive weights the derivative of the absolute value is +1; for negative weights it is −1. At zero the ordinary derivative is undefined, but the subgradient is the interval [−1, 1]. Unlike L2, the L1 penalty gradient does not fade as a nonzero weight approaches zero.
+
+## 6.13 Why Lasso produces exact zeros
+
+Consider a simplified single-coefficient loss with unregularized optimum $a$:
+
+$$
+J_{\mathrm{data}}(w)=\frac12(w-a)^2
+$$
+
+**Ridge:** add $\lambda w^2/2$. Differentiating gives $w-a+\lambda w=0$, so
+
+$$
+w_{\mathrm{ridge}}=\frac{a}{1+\lambda}
+$$
+
+**Lasso:** add $\lambda|w|$. For positive $w$, the derivative is $w-a+\lambda$; for negative $w$, it is $w-a-\lambda$. At zero the subgradient condition holds when $|a|\leq\lambda$.
+
+$$
+w_{\mathrm{lasso}}=\begin{cases}a-\lambda,&a>\lambda\\0,&|a|\leq\lambda\\a+\lambda,&a<-\lambda\end{cases}
+$$
+
+This is soft thresholding. With $a=3$:
+
+| Lambda | Ridge | Lasso |
+|---:|---:|---:|
+| 0 | 3 | 3 |
+| 1 | 1.5 | 2 |
+| 2 | 1 | 1 |
+| 3 | 0.75 | 0 |
+| 4 | 0.6 | 0 |
+
+<img src="assets/lesson06_paths.svg" width="700" alt="Exact Ridge and Lasso coefficient paths for an orthogonal design">
+
+These are exact for the simplified objective; correlated multivariate designs are more complicated.
+
+## 6.14 Geometric intuition
+
+Equivalent constrained formulations for suitable penalty and budget choices:
+
+$$
+\min_{\mathbf w}J_{\mathrm{data}}(\mathbf w)\quad\text{subject to}\quad w_1^2+w_2^2\leq t
+$$
+
+$$
+\min_{\mathbf w}J_{\mathrm{data}}(\mathbf w)\quad\text{subject to}\quad |w_1|+|w_2|\leq t
+$$
+
+The lowest loss contour touching the allowed region gives the constrained optimum. Ridge has a smooth circular boundary; Lasso has a diamond with corners on the axes, where a coefficient is exactly zero.
+
+<img src="assets/lesson06_geometry.svg" width="700" alt="Circular Ridge constraint and diamond Lasso constraint with loss contours">
+
+## 6.15 Regularization paths
+
+A regularization path plots each weight against penalty strength. For an orthogonal normalized design, each coefficient follows the formulas in 6.13 independently.
+
+<img src="assets/lesson06_paths.svg" width="700" alt="Ridge shrinks continuously while Lasso reaches zero">
+
+For correlated real-world predictors, paths may be non-monotonic and may change signs.
+
+# Part III — Applying regularization correctly
+
+## 6.16 Feature scaling
+
+Suppose annual income is $80,000 and credit utilization is 0.5. The prediction $0.0001x_1+2x_2$ has contributions 8 and 1. Changing income units to thousands of dollars changes its weight to 0.1 without changing predictions. Yet the penalty changes.
 
 Standardize continuous features:
 
 $$
-z_j=\frac{x_j-\mu_j}{s_j}.
+z_j=\frac{x_j-\mu_j}{s_j}
 $$
 
-$\mu_j$ and $s_j$ must come from the **training fold**, not the entire dataset. Binary indicators may be retained as 0/1, but their penalty relative to standardized continuous features should be deliberate.
+Here the mean and standard deviation come from training data. With income mean $60,000 and standard deviation $20,000, income of $80,000 becomes one standard deviation above average. Fit scaling inside training folds to avoid leakage.
 
-**Memorize:** L1/L2 regularization is scale-sensitive. Tree models usually don't require the same standardization.
+## 6.17 Choosing lambda
 
-## 6.5 Regularized logistic regression
+Train candidates over a logarithmic grid such as $10^{-4},10^{-3},10^{-2},10^{-1},1,10,100$. Select using representative validation data, not training error or the final test set.
 
-For binary outcomes, add L2 to cross-entropy:
+<img src="assets/lesson06_validation.svg" width="700" alt="Illustrative training and validation error against penalty strength">
 
-$$
-J(\mathbf w,b)= -\frac1m\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)] +\frac{\lambda}{2m}\sum_j w_j^2,
-$$
+| Lambda | Training MSE | Validation MSE |
+|---:|---:|---:|
+| 0 | 1.2 | 4.8 |
+| 0.001 | 1.3 | 4.3 |
+| 0.01 | 1.6 | 3.5 |
+| 0.1 | 2.1 | 2.9 |
+| 1 | 3.2 | 3.6 |
+| 10 | 5.1 | 5.5 |
+| 100 | 7.2 | 7.4 |
 
-where $p_i=\sigma(\mathbf w^\top\mathbf x^{(i)}+b)$.
+In this illustrative example choose 0.1. Excessive regularization can cause underfitting.
 
-The gradient is
+## 6.18 Regularized logistic regression
 
-$$
-\frac{\partial J}{\partial w_j} = \frac1m\sum_i(p_i-y_i)x_j^{(i)} +\frac{\lambda}{m}w_j.
-$$
-
-This looks like the logistic gradient from Lesson 04 plus shrinkage.
-
-**Nuance for practitioners:** scikit-learn's LogisticRegression typically uses parameter $C$, which is *inverse regularization strength*. Larger $C$ means weaker regularization. Its exact objective scaling varies with solver/configuration, so do not equate $C$ mechanically with $1/\lambda$ from this handout without checking the library convention.
-
-## 6.6 Bias–variance intuition
-
-Recall the conceptual decomposition:
+Recall the sigmoid:
 
 $$
-E[(Y-\hat f(x))^2] =\mathrm{Bias}(\hat f(x))^2+\mathrm{Var}(\hat f(x))+\sigma^2.
+p^{(i)}=\frac{1}{1+e^{-(\mathbf w^\top\mathbf x^{(i)}+b)}}
 $$
 
-As regularization strengthens, estimator variance often decreases but bias may increase.
+Add the L2 penalty to binary cross-entropy:
 
-| Regularization too weak | Appropriate | Too strong |
-|---|---|---|
-| Overfits incidental patterns | Stabilizes features | Underfits signal |
-| Low training error | Good validation error | High train and CV error |
-| Sensitive coefficients | Better reproducibility | Coefficients near zero |
+$$
+J=-\frac1m\sum_{i=1}^{m}[y^{(i)}\ln p^{(i)}+(1-y^{(i)})\ln(1-p^{(i)})]+\frac{\lambda}{2m}\sum_j w_j^2
+$$
 
-**What Andrew Ng-style diagnostics recommend:**
+The prediction function is unchanged. The gradient becomes
 
-- **High bias?** Reduce $\lambda$, add meaningful features, or increase appropriate model complexity.
-- **High variance?** Try stronger $\lambda$, more representative data, or a simpler model.
-- **Mismatch?** Change validation design or collect data from the deployment population; regularization isn't a magic solution.
+$$
+\frac{\partial J}{\partial w_j}=\frac1m\sum_i(p^{(i)}-y^{(i)})x_j^{(i)}+\frac{\lambda}{m}w_j
+$$
 
-## 6.7 Other mechanisms: early stopping and feature selection
+With nonlinear features, regularization can suppress higher-order terms and simplify the classification boundary. With complete separation, unregularized logistic maximum likelihood may have no finite solution. Positive L2 regularization on separating coefficients generally gives finite estimates when both classes are present.
 
-Regularization is broader than an explicit coefficient penalty.
+## 6.19 Elastic Net
 
-**Early stopping:** Halt iterative training based on an independent validation metric instead of training indefinitely. This often prevents later iterations from fitting noise, especially in neural networks and boosted trees.
+$$
+J=J_{\mathrm{data}}+\lambda\left[\rho\sum_j|w_j|+\frac{1-\rho}{2}\sum_jw_j^2\right]
+$$
 
-**Tree constraints:** Maximum depth, minimum leaf size, number of leaves, and minimum improvement requirements control flexibility.
+Lambda controls total strength; rho controls the mixture. Rho zero is pure L2; rho one is pure L1. Intermediate values can combine sparse selection with stability for correlated feature groups.
 
-**Dropout:** A neural-network method that randomly masks units during training; it is not equivalent to L1/L2, but can reduce overfitting.
+## 6.20 Bayesian interpretation
 
-**Feature selection:** May improve interpretability; selecting features on the full dataset before CV creates leakage and overly optimistic evaluation.
+Bayes' theorem says the posterior is proportional to likelihood times prior. For continuous coefficients, use densities:
 
-## 6.8 A note on collinearity and causality
+$$
+p(\mathbf w\mid D)\propto p(D\mid\mathbf w)p(\mathbf w)
+$$
 
-For Capital One-style financial modeling, utilization, balance and revolving exposure may be highly correlated. Ridge tends to stabilize predictions; Lasso may select one predictor and discard another, with selection unstable under correlated signals.
+Taking negative logarithms gives negative log likelihood plus negative log prior, up to a constant.
 
-**Do not interpret shrunk coefficients as causal effects.** Regularization does not solve treatment confounding. It changes the estimator and often intentionally introduces bias in exchange for lower prediction variance.
+<img src="assets/lesson06_priors.svg" width="700" alt="Gaussian and Laplace prior densities">
 
-## 6.9 Python lab: an explicit regularization path
+With Gaussian regression errors and independent Gaussian priors, MAP estimation corresponds to Ridge. Independent Laplace priors produce Lasso-type MAP estimates. A continuous Laplace posterior does not assign positive probability mass to exactly zero, even though its MAP can be zero.
+
+# Part IV — Product DS applications
+
+## 6.21 Lyft resurrection coupon targeting
+
+Predict seven-day return using 200 features from ride history, price checks, coupon usage, airport behavior and region.
+
+| Model | Train AUC | Validation AUC | Nonzero features |
+|---|---:|---:|---:|
+| Unregularized | 0.89 | 0.73 | 200 |
+| Ridge | 0.84 | 0.79 | 200 |
+| Lasso | 0.82 | 0.78 | 38 |
+| Elastic Net | 0.83 | 0.80 | 76 |
+
+These are synthetic results. Elastic Net has the highest validation AUC, Lasso the fewest features. Consider calibration, feature availability, serving costs and the downstream decision before choosing.
+
+A return propensity model does not estimate incremental coupon impact. Regularization cannot resolve causal confounding. For coupon allocation, we ultimately care about incremental rides, bookings and efficiency; Lesson 10 covers uplift.
+
+## 6.22 Feature selection versus shrinkage
+
+For a real-time coupon upgrade model, a sparse model might reduce feature computation, latency and monitoring requirements. This requires actually removing unused feature computations from the production pipeline. A zero coefficient may mean redundancy rather than absence of information.
+
+## 6.23 Ridge vs Lasso vs Elastic Net
+
+| Property | Ridge | Lasso | Elastic Net |
+|---|---|---|---|
+| Penalty | L2 | L1 | Both |
+| Exact zeros | Generally no | Yes | Yes with L1 component |
+| Feature selection | No | Yes | Yes |
+| Correlated predictors | Often stable | Selection may be unstable | Often more stable |
+| Closed form (linear regression) | Yes | Generally no | Generally no |
+| Typical strength | Stable prediction | Sparsity | Both |
+
+Start with Ridge when many correlated features contain signal, Lasso when sparse signal is plausible, and Elastic Net when both sparsity and correlation matter. Validate these hypotheses.
+
+# Part V — Python lab
+
+## 6.24 Build and compare models
+
+Generate 500 observations with 100 features, only eight informative. Use a held-out test set and fit preprocessing inside each CV fold.
 
 ~~~python
 import numpy as np
+import pandas as pd
+from sklearn.datasets import make_regression
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
+from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler, PolynomialFeatures
-from sklearn.linear_model import Ridge
-from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
 from sklearn.metrics import mean_squared_error
 
-rng = np.random.default_rng(7)
-x = np.linspace(-2, 2, 120)
-y = 1.0 + 2*x - 0.8*x**2 + rng.normal(0, .65, len(x))
-X = x.reshape(-1, 1)
-
-X_train, X_val, y_train, y_val = train_test_split(
-    X, y, test_size=.3, random_state=42
+X, y, true_coef = make_regression(
+    n_samples=500, n_features=100, n_informative=8,
+    noise=20, coef=True, random_state=42
 )
-for alpha in [0, .01, .1, 1, 10, 100]:
-    model = make_pipeline(
-        PolynomialFeatures(degree=12, include_bias=False),
-        StandardScaler(),
-        Ridge(alpha=alpha)
-    )
-    model.fit(X_train, y_train)
-    pred_train = model.predict(X_train)
-    pred_val = model.predict(X_val)
-    print(
-        alpha,
-        mean_squared_error(y_train, pred_train),
-        mean_squared_error(y_val, pred_val)
-    )
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+models = {
+    "OLS": LinearRegression(),
+    "Ridge": Ridge(alpha=10),
+    "Lasso": Lasso(alpha=1, max_iter=10000),
+    "Elastic Net": ElasticNet(alpha=1, l1_ratio=0.5, max_iter=10000)
+}
+results = []
+for name, estimator in models.items():
+    pipeline = make_pipeline(StandardScaler(), estimator)
+    scores = cross_val_score(pipeline, X_train, y_train, cv=5,
+                             scoring="neg_mean_squared_error")
+    pipeline.fit(X_train, y_train)
+    results.append({
+        "model": name,
+        "cv_rmse": np.sqrt(-scores.mean()),
+        "nonzero_features": np.sum(np.abs(pipeline[-1].coef_) > 1e-8)
+    })
+print(pd.DataFrame(results).sort_values("cv_rmse"))
+
+search = GridSearchCV(
+    make_pipeline(StandardScaler(), Ridge()),
+    {"ridge__alpha": np.logspace(-3, 3, 25)},
+    cv=5, scoring="neg_mean_squared_error"
+)
+search.fit(X_train, y_train)
+print(search.best_params_, np.sqrt(-search.best_score_))
+# Evaluate only after fixing the modeling choices.
+print("Test RMSE:", np.sqrt(mean_squared_error(y_test, search.predict(X_test))))
 ~~~
 
-**Extension A:** Plot predicted curves for the three best/worst validation settings.  
-**Extension B:** Repeat with different random seeds and chart the variation in validation loss.  
-**Extension C:** Use RidgeCV on a training subset; reserve an untouched final test split for final reporting.  
-**Extension D:** Try Lasso; count coefficients whose absolute values are below a small numerical tolerance.
+Negative MSE is scikit-learn's higher-is-better scoring convention. Reverse its sign before taking the square root. The example tunes Ridge specifically; to select across model families, tune each within CV before evaluating the final winner.
 
-**Small project deliverable:** A one-page memo recommending one regularization level, presenting train/CV losses, feature interpretation cautions, and what failure mode the penalty is correcting.
+Plot the Lasso path:
 
-## 6.10 Interview questions
+~~~python
+import matplotlib.pyplot as plt
+alphas = np.logspace(-3, 2, 100)
+coef_path = []
+for alpha in alphas:
+    model = make_pipeline(StandardScaler(), Lasso(alpha=alpha, max_iter=10000))
+    model.fit(X_train, y_train)
+    coef_path.append(model[-1].coef_)
+plt.plot(alphas, np.array(coef_path))
+plt.xscale("log")
+plt.xlabel("Regularization strength")
+plt.ylabel("Standardized coefficients")
+plt.title("Lasso regularization path")
+plt.show()
+~~~
 
-**Q1. Can Ridge make OLS more statistically unbiased?** No. Ridge generally introduces bias; it can reduce mean squared estimation or prediction error by lowering variance.
+**Challenges:** reduce observations to 150; increase noise features; introduce correlated predictors and compare coefficient stability across seeds; compare selected features against the true informative features; deliberately rescale some features and repeat without standardization.
 
-**Q2. Why does Lasso produce exact zeros but Ridge usually doesn't?** L1's non-differentiable corner at zero supports sparse solutions; the smooth L2 penalty generally shrinks continuously.
+## 6.25 Scikit-learn parameter conventions
 
-**Q3. If regularization worsens both training and validation losses, what might that mean?** It may be too strong, baseline already appropriately constrained, or there is insufficient model signal.
+Ridge minimizes $\|\mathbf y-X\mathbf w\|_2^2+\alpha\|\mathbf w\|_2^2$. Lasso minimizes $\|\mathbf y-X\mathbf w\|_2^2/(2m)+\alpha\|\mathbf w\|_1$. Larger alpha means stronger regularization in both, but the scales differ. LogisticRegression uses C: larger C means weaker regularization. Do not confuse library alpha with the learning rate used earlier.
 
-**Q4. Does adding more features always help a regularized model?** No. Irrelevant, noisy and leaky features can still degrade generalization and operations.
+## 6.26 Common misconceptions
 
-**Q5. What is the biggest implementation risk in tuning Lasso with CV?** Leakage if scaling and selection are done outside folds, plus unstable choices when predictors are correlated.
+- Regularization does not always improve validation performance.
+- Lasso-selected features are not necessarily causal.
+- Ridge does not fix omitted variable bias.
+- Zero coefficients do not prove absence of information.
+- Ridge estimates are generally biased.
+- Regularization does not replace validation.
+- Lasso does not guarantee correct feature selection.
 
-### Things to memorize
+# Part VI — Memorization and interview preparation
 
-- **Ridge = L2 = squared coefficient penalty; Lasso = L1 = absolute coefficient penalty.**
-- Intercept usually unpenalized.
-- Choose regularization using *validation*, not training error.
-- Stronger regularization often means **more bias, less variance**.
-- Regularization stabilizes prediction but is **not a causal identification strategy**.
+## 6.27 Things to memorize
 
-### Bridge to Lesson 07
+| Concept | Essential takeaway |
+|---|---|
+| Regularization | Data loss plus penalty |
+| Ridge | Sum of squared weights; stabilizes estimates |
+| Lasso | Sum of absolute weights; exact zeros possible |
+| Ridge solution | Add lambda times identity to the normal equations |
+| Soft thresholding | Subtract lambda from absolute weight, floor at zero, restore sign |
+| Geometry | L2 circle; L1 diamond |
+| Bias–variance | Introduce bias to potentially reduce variance |
+| Scaling | Standardize using training statistics |
+| Tuning | Select on validation, not test |
 
-Instead of hand-creating polynomial and interaction features, we can use decision trees to learn nonlinear rules and interactions from data. [Next: Trees and Random Forests →](Lesson07_Trees_and_Random_Forests.md)
+## 6.28 Interview practice
 
----
-**Further reading:** [Andrew Ng / DeepLearning.AI Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction). This is an original companion chapter using parallel concepts, not copied lecture text.
+Original interview-style questions; expand the answers after trying yourself.
+
+<details><summary>1. Why does regularization reduce overfitting?</summary>
+
+It restricts effective flexibility, reducing sensitivity to training noise.
+
+</details>
+<details><summary>2. Why does Ridge introduce bias but reduce variance?</summary>
+
+Shrinkage changes the expected estimator but can reduce sampling variability enough to improve prediction.
+
+</details>
+<details><summary>3. Why does Lasso produce exact zeros?</summary>
+
+The subgradient at zero covers an interval, allowing zero to be optimal for a range of data gradients.
+
+</details>
+<details><summary>4. What happens to Ridge as lambda tends to infinity?</summary>
+
+Penalized weights approach zero; an unpenalized intercept remains.
+
+</details>
+<details><summary>5. Why standardize?</summary>
+
+Feature units affect coefficient magnitude and hence the penalty.
+
+</details>
+<details><summary>6. What if two features are nearly identical?</summary>
+
+OLS can be unstable; Ridge often shares weights; Lasso may select one inconsistently.
+
+</details>
+<details><summary>7. How is Lasso optimized?</summary>
+
+Coordinate descent, proximal gradient or subgradient methods handle its nondifferentiability.
+
+</details>
+<details><summary>8. How would you tune a rider activation model?</summary>
+
+Use representative temporal validation, fold-specific preprocessing, calibration and business metrics, then an untouched test period.
+
+</details>
+<details><summary>9. Does regularization solve endogeneity?</summary>
+
+No. It does not establish exogeneity or remove confounding.
+
+</details>
+<details><summary>10. When choose Elastic Net?</summary>
+
+When sparse selection is useful but correlated features make pure Lasso unstable.
+
+</details>
+
+## 6.29 Knowledge checkpoint
+
+| Question | Answer (cover this column while practicing) |
+|---|---|
+| L2 penalty for (2, −3, 4)? | 29 |
+| Lambda zero? | Original objective |
+| Why can biased Ridge predict better? | Variance reduction can outweigh squared bias |
+| Lasso with a=3, lambda=4? | Zero |
+| Sparse feature selection? | Lasso |
+| Why standardize? | Comparable penalties across units |
+| Both errors rise sharply with lambda? | Possible underfitting |
+| Many useful correlated features? | Start with Ridge |
+| Does propensity imply incremental coupon impact? | No |
+| Increasing logistic C? | Weaker regularization |
+
+## Next: Lesson 7 — Decision Trees & Random Forests
+
+So far we learned weighted mathematical functions, optimization, validation and regularization. Next we learn models that partition data through feature-based decisions. Entropy, information gain, Gini impurity, pruning, bagging, bootstrap sampling and out-of-bag evaluation will reconnect us to the bias–variance trade-off.
+
+[Continue to Lesson 7](Lesson07_Trees_and_Random_Forests.md)
+
+*Independent teaching notes inspired by Andrew Ng's regularization framework, extended with matrix derivations, soft thresholding, Bayesian interpretation and Product DS applications. Business numbers and schematic figures are illustrative. Python lab is instructional, not a verified production pipeline.*
