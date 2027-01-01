@@ -1,249 +1,562 @@
-# Lesson 05 — Model Evaluation, Validation & Error Analysis
+# Lesson 5 — Model Validation, Bias & Variance
 
-> **Course level:** Experienced Product/Decision DS · **Suggested study:** 40–55 minutes + lab  
-> **Prerequisite:** [Lesson 04: Loss and optimization](Lesson04_Loss_and_Optimization.md).
+**Machine Learning 101 · 30–40 minutes · Learn from first principles**
 
-## Start here — Why a model that remembers everything can fail
-
-<img src="assets/first_principles_05.svg" width="700" alt="Why a model that remembers everything can fail">
-
-Imagine preparing for an exam by memorizing the answer key. You score perfectly on practice questions but struggle when the wording changes. A model can do the same thing. Training data teaches the model; validation data helps you choose its settings; test data is the final exam.
-
-Suppose you have 100,000 signup records. Use 60,000 to fit coefficients, 20,000 to compare models and 20,000 for one final evaluation. If predicting next month's riders, split chronologically instead of randomly mixing months.
-
-### Build intuition for bias and variance before the equation
-
-Imagine repeatedly collecting new training datasets and fitting the same algorithm. At a particular rider profile, the true average outcome is 10 rides. Three fitted models predict 6, 8 and 10. Their average is 8: the bias is −2, and squared bias is 4. Their variance (using the population convention for these three equally likely fits) is (4 + 0 + 4)/3 = 2.67. If individual outcomes also fluctuate around the true mean with noise variance 3, expected squared prediction error is 4 + 2.67 + 3 = 9.67.
-
-The expectation symbol E means an average over hypothetical repetitions. In the bias–variance formula, the fitted model changes across training datasets while the feature profile stays fixed. Irreducible noise is variation in actual outcomes even for identical measured features. More training data can reduce estimation variance but cannot eliminate genuinely unpredictable outcome noise.
-
-| Training error | Validation error | Interpretation |
-|---:|---:|---|
-| 25 | 26 | Possibly underfit, if achievable error is much lower |
-| 2 | 25 | Possibly overfit |
-| 5 | 6 | Good generalization if 6 meets the goal |
-
-**Check yourself:** Would collecting more representative data be the first thing to try for the second row? Often yes; also investigate leakage and regularization.
-
----
-
-
-## 5.0 Why this follows optimization
-
-We optimized a model to make its training predictions accurate. But training loss is evaluated on *observations used to tune parameters*. A model can memorize those observations without learning patterns that transfer. The next question is therefore **generalization**: how well does it predict unseen cases from the population where we intend to deploy it?
-
-An Andrew Ng-style diagnostic sequence starts by identifying whether the problem is data quality, **high bias (underfitting)**, **high variance (overfitting)**, or distribution mismatch—before trying another algorithm.
-
-**Learning goals:** Build leakage-safe splits; calculate cross-validation error; interpret learning curves; perform bias/variance diagnosis; distinguish train–validation mismatch from true overfitting; understand model and data-centric improvements.
-
-## 5.1 Training, cross-validation, and test sets
-
-- **Training set:** fits model parameters, including any learned imputers, normalizers, feature selectors, and encoders.
-- **Cross-validation (CV) / development set:** selects model family, features, hyperparameters, and thresholds.
-- **Test set:** provides the final, relatively unbiased evaluation *after* those choices are fixed.
-
-For fitted model $\hat f_{\theta}$ and validation data of size $m_{\mathrm{cv}}$, the empirical validation risk is
+In Lesson 4, we opened the black box of \`model.fit()\`. We learned how a machine makes predictions, calculates loss, computes gradients and repeatedly updates parameters to minimize training cost.
 
 $$
-\widehat R_{\mathrm{cv}}= \frac{1}{m_{\mathrm{cv}}}\sum_{i=1}^{m_{\mathrm{cv}}} \ell(y^{(i)},\hat f_\theta(x^{(i)})).
+\theta^*=\arg\min_\theta J_{\mathrm{train}}(\theta)
 $$
 
-Here $\ell$ is the chosen per-example loss, $x^{(i)}$ the feature vector, $y^{(i)}$ the true outcome, and $m_{\mathrm{cv}}$ the number of validation examples.
+But there is a fundamental problem: **we don't ultimately want to predict the data we already have. We want to predict data we have never seen.**
 
-**Numerical example:** With squared prediction errors $1,4,9,16$, validation MSE is $(1+4+9+16)/4=7.5$. Comparing this with training MSE of 1.0 produces a substantial generalization gap. That gap is a diagnostic signal—not proof of any one cause.
+Imagine a Lyft rider activation model with 99% accuracy on historical signups but poor accuracy on next month's signups. Has it learned rider behavior or memorized historical patterns?
 
-~~~text
-Past  ─────────────────────────────────────────────────────→ Future
-        TRAIN                   VALIDATE           TEST
-        Fit parameters          Tune choices       One final check
-~~~
+This chapter teaches us how to tell.
 
-A common split is 60/20/20, but it is not universally optimal. For large datasets, smaller percentages can still leave enormous held-out samples. For time-dependent data, *temporal correctness* matters more than tidy percentages.
+## 5.1 Learning versus memorizing
 
-## 5.2 K-fold cross-validation
+Imagine three students preparing for a math exam. One did not learn enough; one understands the concepts; one memorized the practice answer key. The third student might ace practice questions but struggle on a new exam.
 
-Instead of using one fixed development sample, rotate the holdout:
+<img src="assets/lesson05_learning_memorizing.svg" width="700" alt="Three students: underlearning, understanding concepts, and memorizing practice answers; connected to underfitting, generalization and overfitting.">
+
+| Student | Machine learning equivalent |
+|---|---|
+| Didn't learn enough | Underfitting |
+| Understands transferable concepts | Good generalization |
+| Memorizes answer key | Overfitting |
+
+**Generalization** is a model's ability to perform well on previously unseen examples from a relevant target population.
+
+## 5.2 Underfitting versus overfitting
+
+Let's predict future rider engagement using the number of rides completed during the first week. Suppose engagement rises rapidly at first, then has diminishing returns.
+
+<img src="assets/lesson05_model_complexity.svg" width="700" alt="Three panels: overly straight underfit, appropriate smooth fit, and a zigzag overfit through illustrative observations.">
+
+**Underfitting** happens when a model fails to capture important patterns in data. A straight line may miss nonlinear relationships, interactions or changes in slope.
+
+**Overfitting** happens when a model adapts to incidental patterns and noise specific to its training sample.
+
+For example, a model might learn that signups on one unusually successful marketing day were more likely to activate. That association may not transfer to a future month.
+
+**The important distinction:** training error describes historical fit; generalization error describes prediction quality on genuinely new cases.
+
+## 5.3 Training, validation and test datasets
+
+To estimate generalization before deployment, deliberately hold back observations.
+
+<img src="assets/lesson05_data_split.svg" width="700" alt="An illustrative dataset split into 60 percent training, 20 percent validation and 20 percent final testing.">
+
+For 100,000 rider observations, an illustrative split is:
+
+| Dataset | Number | Responsibility |
+|---|---:|---|
+| Training | 60,000 | Learn parameters and preprocessing transformations |
+| Validation (development) | 20,000 | Choose model family, features, hyperparameters and decisions |
+| Test | 20,000 | Final assessment after choices are fixed |
+
+These percentages are examples, not universal rules. Chronological or group-aware splits can matter far more than exact proportions.
+
+### Parameters versus hyperparameters
+
+| Parameters | Hyperparameters |
+|---|---|
+| Regression coefficients | Regularization strength |
+| Neural network weights | Learning rate |
+| Fitted tree split thresholds | Maximum tree depth |
+| Leaf predictions | Number of trees |
+
+Parameters are generally learned from training data; hyperparameters are selected using validation data. **Don't use the final test set for tuning either.**
+
+## 5.4 How model selection works
+
+Suppose we train six decision trees to predict seven-day activation, varying maximum depth:
+
+| Maximum tree depth | Training error | Validation error |
+|---:|---:|---:|
+| 1 | 28% | 29% |
+| 2 | 22% | 23% |
+| 3 | 17% | 19% |
+| 5 | 12% | **16%** |
+| 8 | 6% | 20% |
+| 15 | **1%** | 28% |
+
+<img src="assets/lesson05_model_selection.svg" width="700" alt="Tree depth versus training and validation error; training error continually decreases but validation is minimized around depth five.">
+
+The deepest tree has the lowest training error, but **depth five wins on validation**. Only after we select this model do we evaluate it on the untouched test set.
+
+Repeatedly looking at test performance and adjusting the model turns the test set into another validation set, making the final reported score optimistically biased.
+
+**Quick check:** Why not choose depth 15? Its training error is excellent, but its validation error is markedly worse.
+
+## 5.5 What is bias?
+
+In statistics, **bias is systematic deviation between a learning procedure's average prediction and the true expected outcome**.
+
+Imagine a fixed rider profile whose true expected monthly ride count is 10. Train the same algorithm on different possible training datasets; fitted models predict 6, 8 and 10.
+
+Their average prediction is:
 
 $$
-\widehat R_{\mathrm{CV}}=\frac1K\sum_{k=1}^{K}\widehat R_k.
+E[\hat f(x)]=\frac{6+8+10}{3}=8
 $$
 
-$K$ is the number of folds and $\widehat R_k$ the average loss in held-out fold $k$. Equal weighting is appropriate for equally sized folds. To estimate row-level average loss with unequal folds, weight each fold by its sample size.
+The bias at this fixed profile is:
 
-**Worked example:** Five equally sized folds produce loss $[0.18,0.20,0.22,0.19,0.21]$. Mean CV loss is $0.20$. An estimate of variability across folds can help detect instability, but folds overlap in training observations; fold standard deviation is **not** a simple unbiased standard error for performance.
+$$
+\mathrm{Bias}(\hat f(x))=E[\hat f(x)]-f(x)=8-10=-2
+$$
 
-| Validation design | Use when | Main failure to avoid |
+Here $x$ is the rider profile, $f(x)$ is the true conditional mean, $\hat f(x)$ is a fitted model's prediction, and $E$ denotes averaging over the possible training datasets.
+
+<img src="assets/lesson05_bias_variance_intuition.svg" width="700" alt="Repeated training datasets produce predictions 6, 8 and 10 around a true expected value of 10.">
+
+The prediction algorithm systematically underpredicts this profile by two rides on average. Its **squared bias** is four.
+
+## 5.6 What is variance?
+
+Bias asks whether predictions are systematically off target. **Variance asks how much the fitted predictions change across possible training datasets.**
+
+| Dataset | Algorithm A | Algorithm B |
+|---|---:|---:|
+| 1 | 9 | 2 |
+| 2 | 10 | 10 |
+| 3 | 11 | 18 |
+| Mean | 10 | 10 |
+
+Both algorithms have zero bias relative to a true expected outcome of 10. But B is much less stable.
+
+For these equally likely illustrative outcomes, variance is average squared deviation from their mean:
+
+$$
+\mathrm{Var}_A=\frac{(9-10)^2+(10-10)^2+(11-10)^2}{3}
+=\frac23\approx0.67
+$$
+
+$$
+\mathrm{Var}_B=\frac{(2-10)^2+(10-10)^2+(18-10)^2}{3}
+=\frac{128}{3}\approx42.67
+$$
+
+<img src="assets/lesson05_prediction_spread.svg" width="700" alt="Two algorithms with equal mean predictions but dramatically different spreads across model refits.">
+
+The general formula is:
+
+$$
+\mathrm{Var}(\hat f(x))=E[(\hat f(x)-E[\hat f(x)])^2]
+$$
+
+For modeling, this variance is about **variation across fitted models** at the same $x$. It is not necessarily the variance in the actual rider outcome.
+
+High-capacity models such as unrestricted trees may change predictions dramatically when a few training rows change.
+
+## 5.7 Bias and variance together
+
+The classic dartboard analogy helps separate average accuracy and prediction stability.
+
+<img src="assets/lesson05_bias_variance_targets.svg" width="700" alt="Four target plots: low-bias low-variance, low-bias high-variance, high-bias low-variance, and high-bias high-variance.">
+
+Each dot represents the prediction of a model trained on a different dataset. The bull's-eye represents the true expected outcome.
+
+The best upper-left case is both centered correctly and tightly clustered.
+
+**Exercise:** If all predictions are tightly clustered but consistently far from the target, is that high bias or high variance? **High bias.**
+
+## 5.8 Irreducible error: why no model is perfect
+
+Even riders with identical measured features may behave differently. One gets sick; one has unexpected travel; another starts working remotely.
+
+We can write the observed outcome as:
+
+$$
+Y=f(x)+\epsilon
+$$
+
+Here $f(x)$ is the true expected outcome conditional on the available features and $\epsilon$ is random variation around it, with $E[\epsilon\mid X=x]=0$.
+
+<img src="assets/lesson05_irreducible_noise.svg" width="700" alt="Observed outcomes scattered around a smooth true conditional mean, with vertical differences illustrating noise.">
+
+Even a model that learns $f(x)$ perfectly cannot eliminate unpredictable variation given the available features. Additional informative features might reduce that uncertainty; merely increasing complexity cannot.
+
+## 5.9 The bias–variance decomposition
+
+We now have three sources of **expected squared prediction error at a fixed feature profile**:
+
+1. **Squared bias:** systematic deviation from the true conditional mean.
+2. **Variance:** variability of fitted predictions across training samples.
+3. **Irreducible noise:** variation in the new outcome beyond the feature information.
+
+$$
+E[(Y-\hat f(x))^2]
+=
+(E[\hat f(x)]-f(x))^2
++
+\mathrm{Var}(\hat f(x))
++
+\sigma^2(x)
+$$
+
+This assumes the new outcome noise is conditionally mean-zero and independent of the training sample given $x$.
+
+### Numerical derivation
+
+For true expected outcome 10 and three equally likely fitted predictions 6, 8 and 10:
+
+**Step 1: Average prediction**
+
+$$
+E[\hat f(x)]=\frac{6+8+10}{3}=8
+$$
+
+**Step 2: Squared bias**
+
+$$
+(8-10)^2=4
+$$
+
+**Step 3: Variance**
+
+$$
+\frac{(6-8)^2+(8-8)^2+(10-8)^2}{3}=\frac83\approx2.67
+$$
+
+**Step 4: Add noise variance**, assumed 3:
+
+$$
+E[(Y-\hat f(x))^2]=4+\frac83+3=\frac{29}{3}\approx9.67
+$$
+
+<img src="assets/lesson05_error_decomposition.svg" width="700" alt="Stacked bar totaling 9.67 expected squared error: 4 squared bias, 2.67 estimator variance and 3 noise.">
+
+**Important:** In a real problem, $f(x)$ is unknown, so these terms are not directly observable. We use validation diagnostics and learning curves to infer likely failure modes.
+
+## 5.10 The bias–variance trade-off
+
+Increasing model complexity often reduces bias but increases variance.
+
+<img src="assets/lesson05_tradeoff.svg" width="700" alt="Classical illustration: squared bias falls with complexity, variance rises, and their sum with noise is U-shaped.">
+
+At low complexity, a model may systematically miss relationships. At very high complexity, it may learn sample-specific noise. The best complexity balances the two to minimize expected future error.
+
+This classical U-shape is a *teaching framework*, not a universal law. Some modern overparameterized systems exhibit **double descent**.
+
+### Worked thought experiment
+
+If squared bias falls from 8 to 3 while variance rises from 1 to 4 (same noise), total reducible error improves from 9 to 7. But if variance then increases to 10 without further bias reduction, total reducible error worsens to 13.
+
+**Check yourself:** Is the most flexible model automatically best? No; evaluate on a representative held-out population.
+
+## 5.11 Diagnosing high bias and high variance
+
+A practical Andrew Ng-style workflow compares training error, validation error and an estimate of achievable performance.
+
+Suppose the achievable classification error is about 1%. Consider:
+
+| Scenario | Train | Validation | Interpretation |
+|---|---:|---:|---|
+| A | 15% | 16% | Large avoidable bias |
+| B | 2% | 16% | Large generalization gap |
+| C | 15% | 30% | Both gaps large |
+| D | 2% | 3% | Relatively small gaps |
+
+<img src="assets/lesson05_diagnosis.svg" width="700" alt="Four scenarios comparing baseline, train and validation errors to identify avoidable bias and generalization gaps.">
+
+Two useful **diagnostic gaps** are:
+
+$$
+\text{Avoidable bias gap}=J_{\mathrm{train}}-J_{\mathrm{baseline}}
+$$
+
+$$
+\text{Generalization gap}=J_{\mathrm{val}}-J_{\mathrm{train}}
+$$
+
+A human-level baseline can be useful in some tasks, but must be comparable and credible. These gaps are *not identical* to the formal bias and variance terms in Section 5.9.
+
+**Scenario B:** Training error 2% and validation 16% suggests severe overfitting or distribution mismatch. Investigate leakage and validation design before just regularizing harder.
+
+## 5.12 Learning curves: should we collect more data?
+
+A learning curve plots training and validation performance as training size increases.
+
+<img src="assets/lesson05_learning_curves.svg" width="700" alt="Two learning-curve panels: high bias converges at high error; high variance shows a substantial train-validation gap that shrinks with sample size.">
+
+**High bias:** Training and validation error converge at a relatively high level. More data alone is unlikely to fix the underlying limitation.
+
+**High variance:** Training error is low while validation error is much higher. More representative data can help the model become less sensitive to individual observations.
+
+**Why can training error rise as we add data?** A model may memorize a tiny training sample. With many more varied observations, perfect memorization becomes harder—even as its generalization improves.
+
+Don't interpret curves without checking whether the new data is representative, labels are correct, and training and validation distributions match.
+
+## 5.13 A systematic model-improvement framework
+
+<img src="assets/lesson05_improvement_tree.svg" width="700" alt="Diagnostic flowchart: poor validation performance branches toward high bias or high variance, each with targeted remedies.">
+
+| Proposed change | Often useful for |
+|---|---|
+| More representative data | High variance |
+| More informative features | Missing signal or high bias |
+| Greater model flexibility | High bias |
+| Simpler model | High variance |
+| Stronger regularization | High variance |
+| Weaker regularization | High bias |
+| Better optimization | Optimization failure |
+
+This is not a rigid prescription. First audit leakage, data quality, selection bias, distribution shift and whether the metric reflects the real decision.
+
+## 5.14 Cross-validation
+
+A single validation dataset can be unusually easy or difficult. **K-fold cross-validation** repeatedly trains and evaluates across multiple splits.
+
+<img src="assets/lesson05_kfold.svg" width="700" alt="Five-fold cross-validation: in each run, one partition is held out and four are used for model training.">
+
+In five-fold CV, each observation is used for validation once and training four times.
+
+For fold scores of 0.78, 0.81, 0.79, 0.82 and 0.80:
+
+$$
+\overline S=\frac1K\sum_{k=1}^{K}S_k
+=\frac{0.78+0.81+0.79+0.82+0.80}{5}=0.80
+$$
+
+Here $K=5$ and $S_k$ is the evaluation score for fold $k$.
+
+| Method | Use case |
+|---|---|
+| Random K-fold | Roughly independent observations |
+| Stratified K-fold | Preserve class proportions |
+| Group K-fold | Related rows must stay together |
+| Time-series split | Simulate prediction into the future |
+| Nested CV | Assess an entire hyperparameter-selection procedure |
+
+Cross-validation costs more computation because several models must be trained. For huge Lyft datasets, a well-designed temporal holdout may be preferable to ordinary shuffled CV.
+
+## 5.15 Product DS: choose the right data split
+
+Suppose we predict whether newly activated riders will habituate using January–December records.
+
+<img src="assets/lesson05_temporal_split.svg" width="700" alt="Random mixing across months compared with chronological train January-August, validate September-October and test November-December.">
+
+**Random split** mixes observations across periods. That can be appropriate for independent observations drawn from a stable distribution, but may overstate future performance when behavior or policies drift.
+
+**Chronological split** uses earlier periods to train and later periods to evaluate. It more closely mimics deploying next month.
+
+**Rolling or expanding-window evaluation** repeats this exercise at several historical cutoffs, always training on information known at that time.
+
+For a 90-day retention label, ensure labels have fully matured by each simulated training date. Prevent overlapping or future outcome windows from introducing leakage.
+
+## 5.16 Data leakage
+
+Data leakage occurs when a model uses information that would not legitimately be available when making its production prediction.
+
+<img src="assets/lesson05_leakage.svg" width="700" alt="Timeline showing valid signup features before decision time and invalid future outcomes after signup.">
+
+Suppose we predict seven-day activation at signup.
+
+| Candidate feature | Valid at prediction time? |
+|---|---|
+| Signup region | Yes |
+| Acquisition channel | Yes |
+| Device type | Yes |
+| Payment status at prediction time | Yes |
+| Next seven days' price checks | **No** |
+| First completed ride date | **No** |
+| Seven-day coupon redemption | **No** |
+
+Other common leakage types:
+
+- **Preprocessing leakage:** Fit a scaler or imputer on data that includes validation/test rows.
+- **Group leakage:** Highly related observations from the same rider appear on both sides of a split when the goal is generalization to unseen riders.
+- **Temporal leakage:** Features contain later-period information.
+- **Target leakage:** Predictors encode the target itself or a near-perfect future proxy.
+
+The most useful question is: **Would this feature have been known at the exact time of the production prediction?**
+
+## 5.17 Data distribution mismatch
+
+A model can fail even without classical overfitting.
+
+Imagine training an airport trip model on US riders and deploying in Canada. User feature distributions, ride behavior and policy conditions might differ.
+
+<img src="assets/lesson05_distribution_shift.svg" width="700" alt="Illustrative source and target populations with shifted ride frequency distributions.">
+
+| Type | What changes? | Product example |
 |---|---|---|
-| Random shuffled | Rows are approximately independent/exchangeable | Temporal leakage |
-| Stratified | Target classes are imbalanced | Imbalance still may require cost-aware metrics |
-| GroupKFold | Users/accounts repeat across rows | Same rider in train and validation |
-| TimeSeriesSplit | Future outcomes are the goal | Training on future rows |
-| Nested CV | Many hyperparameters and small dataset | Selection bias from reusing test data |
+| Covariate shift | $P(X)$ | Different rider feature distribution, with stable $P(Y\mid X)$ |
+| Label shift | $P(Y)$ | Different outcome prevalence, under stable $P(X\mid Y)$ |
+| Concept shift | $P(Y\mid X)$ | Different activation behavior among otherwise similar riders |
 
-**Staff DS nuance:** For models with 28-day future labels, holdout rows near the temporal boundary may have overlapping label windows with training. Define a deliberate embargo or gap when necessary; make sure all labels have matured.
+$P(Y\mid X)$ means the conditional distribution of the outcome given the features.
 
-## 5.3 Bias vs. variance: what each error pattern means
+### Train-development (train-dev) dataset
 
-<img src="assets/bias_variance_learning_curves.svg" width="700" alt="Illustrative training and validation learning curves for high bias and high variance.">
+When source and target distributions differ, Andrew Ng recommends another diagnostic holdout:
 
-Training and validation error play different roles.
+| Sample | Distribution | Illustrative error |
+|---|---|---:|
+| Training | Source | 2% |
+| Train-dev | Source | 3% |
+| Validation | Target | 15% |
+| Test | Target | Untouched |
 
-| Pattern | Training error | CV error | Likely issue | First action |
-|---|---|---|---|---|
-| High bias | High | High and similar | Underfitting | Better features, more flexible model, weaker regularization |
-| High variance | Low | Much higher | Overfitting | More representative data, regularization, simplify, debug leakage |
-| Good fit | Acceptable | Similar and low | No obvious gap | Compare with business threshold and baseline |
-| Distribution mismatch | Low on train-like dev | High on production-like dev | Different data domains | Collect representative data; analyze subpopulation |
+Train-dev is **unseen source-distribution data**. The 1 pp train-to-train-dev gap is small; the 12 pp train-dev-to-target-validation gap is large, suggesting distribution mismatch.
 
-**Irreducible noise matters.** For noisy outcomes such as spending, some error cannot be removed by a better algorithm. Compare to an achievable benchmark or human/business baseline before classifying error as avoidable.
+<img src="assets/lesson05_train_dev.svg" width="700" alt="Training and train-dev samples from source population compared with validation and test samples from target population.">
 
-Under squared loss at a fixed feature vector $\mathbf x$, a stylized bias–variance decomposition is
+The purpose is to determine whether the principal difficulty is ordinary generalization or transfer across populations.
 
-$$
-E[(Y-\hat f(\mathbf x))^2] = (E[\hat f(\mathbf x)]-f(\mathbf x))^2 +\mathrm{Var}(\hat f(\mathbf x)) +\sigma^2(\mathbf x).
-$$
+## 5.18 Error analysis: choosing what to improve
 
-The three terms represent squared bias, estimator variance across training sets, and irreducible conditional outcome noise. The decomposition assumes the model estimation randomness and new outcome noise are independent.
+Suppose a Lyft activation classifier has false negatives: riders who actually activated but received a low predicted score. Manually examine a sample of 100 mistakes and assign categories.
 
-**Hand example:** A model with squared bias 4, variance 9 and noise 2 has expected squared error 15. Increasing complexity might reduce bias to 2 but raise variance to 15: error becomes 19, *worse overall*.
+| Illustrative error slice | Count |
+|---|---:|
+| New acquisition channel | 32 |
+| Unusual travel behavior | 24 |
+| Missing payment information | 18 |
+| Regional differences | 14 |
+| Other | 12 |
 
-## 5.4 Learning curves: why "more data" is not always the answer
+<img src="assets/lesson05_error_analysis.svg" width="700" alt="Bar chart showing illustrative false-negative error categories and counts.">
 
-A learning curve plots train and validation errors against the number of training examples.
+This suggests which sources of error are frequent enough to investigate first.
 
-~~~text
-Error
-  │ Validation error  ╲____
-  │                    ╲
-  │ Training error  ____╱───
-  └───────────────────────── Training examples
-~~~
+If categories are mutually exclusive, fixing every case in one category could address at most its fraction **of the reviewed errors**; it does not automatically yield the same reduction in overall model error or business loss.
 
-- If train and CV errors converge at **high error**, additional data alone may not fix high bias.
-- If CV is much higher than train, more *relevant, representative* examples can help high variance.
-- If both curves improve with sample size, collecting more data may be promising.
-- If the validation population differs from production, a beautiful learning curve can still be irrelevant.
+Product DS should prioritize by prevalence, severity, feasibility, and incremental business impact.
 
-**Question to rehearse:** An airport model trained on predominantly U.S. rides scores worse on Canadian airport trips. Is that necessarily overfitting? No. It might be geographical **distribution mismatch** rather than classic high variance.
+## 5.19 Hands-on Python: observe overfitting
 
-## 5.5 Error analysis: the often-missed Andrew Ng concept
-
-Aggregate metrics hide useful clues. Inspect a sample of incorrect predictions and classify errors by actionable categories.
-
-**Example: rider activation model**
-
-| Error slice | Illustrative symptom | Possible investigation |
-|---|---|---|
-| New riders | Low recall | Sparse history, cold start |
-| Airport trips | Underprediction | Contextual travel patterns |
-| Specific regions | Uncalibrated probabilities | Market shift |
-| Promotions | High false positives | Exposure/treatment leakage |
-| Payment failures | Systematic residuals | Missing payment-state features |
-
-A practical loop:
-1. Identify costly errors using the *actual* decision goal.
-2. Hand-inspect a manageable set and record mutually interpretable categories.
-3. Estimate category frequency and impact—do not prioritize only memorable anecdotes.
-4. Propose the smallest change to data, features, labels, or modeling that addresses the biggest category.
-5. Evaluate the change on a stable, appropriate CV set.
-6. Do not repeatedly tune on the final test set.
-
-This is **data-centric ML**: fixing target definitions and feature quality may outperform adding model complexity.
-
-## 5.6 Data leakage: the most common silent failure
-
-**Target leakage** includes information about the future outcome in predictors. **Group leakage** includes correlated versions of the same entity on both sides. **Preprocessing leakage** occurs when preprocessing is estimated using validation/test information.
-
-**Lyft example:** At signup time $t_0$, predict whether a rider takes a ride by day 7.
-
-Valid as-of features: signup region, acquisition channel, app platform, profile completion at $t_0$.
-
-Invalid: first-session coupon redemption status on day 2, number of rides during days 1–7, payment failure recorded after $t_0$.
-
-**Timeline:**
-
-~~~text
-Historical features        Decision time       Outcome window
-[--- X available ---]       t₀  |             [t₀, t₀ + 7 days]
-           ✓                     |                     ✗ feature
-~~~
-
-If scaling is fitted on **all rows before cross-validation**, validation distribution information leaks into training. Wrap transformations inside a scikit-learn Pipeline.
-
-## 5.7 Evaluation distribution and deployment drift
-
-Ordinary validation asks: how does the model perform under the chosen holdout distribution? Deployment asks: how does it perform on next month's users after acquisition shifts or an experiment changes product behavior?
-
-Distinguish:
-- **Covariate shift:** feature distribution $P(X)$ changes.
-- **Prior probability shift:** outcome prevalence changes.
-- **Concept drift:** relationship $P(Y\mid X)$ changes.
-- **Policy feedback:** model decisions alter future data, so training logs are no longer passive observations.
-
-For a coupon model, introducing a new campaign changes what riders see, so a model trained on historical policies may no longer be calibrated under the new policy.
-
-## 5.8 An end-to-end Python evaluation template
+Generate synthetic nonlinear data, add noise and train polynomial regressions with different degrees.
 
 ~~~python
 import numpy as np
-from sklearn.model_selection import TimeSeriesSplit
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import log_loss, roc_auc_score
+import matplotlib.pyplot as plt
 
-# X must be chronological, numeric, and constructed as of prediction time.
-# y contains fully observed labels. Apply a temporal gap if windows overlap.
-cv = TimeSeriesSplit(n_splits=5, gap=7)
-losses, aucs = [], []
-for train_idx, val_idx in cv.split(X):
-    model = Pipeline([
-        ("impute", SimpleImputer(strategy="median")),
-        ("scale", StandardScaler()),
-        ("clf", LogisticRegression(max_iter=2000))
-    ])
-    model.fit(X[train_idx], y[train_idx])
-    p = model.predict_proba(X[val_idx])[:, 1]
-    losses.append(log_loss(y[val_idx], p))
-    if len(np.unique(y[val_idx])) == 2:
-        aucs.append(roc_auc_score(y[val_idx], p))
-print("Log loss by fold:", losses)
-print("Mean log loss:", np.mean(losses))
-print("AUC folds with two classes:", aucs)
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import mean_squared_error
+
+rng = np.random.default_rng(42)
+
+# 1. Synthetic nonlinear data
+X = rng.uniform(0, 1, size=(100, 1))
+
+def true_function(x):
+    return np.sin(2 * np.pi * x)
+
+y = true_function(X[:, 0])
+y += rng.normal(0, 0.25, size=100)
+
+# 2. Training and validation split
+X_train, X_val, y_train, y_val = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# 3. Fit increasingly complex models
+degrees = range(1, 16)
+train_errors, val_errors = [], []
+
+for degree in degrees:
+    model = make_pipeline(
+        PolynomialFeatures(degree=degree, include_bias=False),
+        LinearRegression()
+    )
+    model.fit(X_train, y_train)
+    train_pred = model.predict(X_train)
+    val_pred = model.predict(X_val)
+
+    train_errors.append(mean_squared_error(y_train, train_pred))
+    val_errors.append(mean_squared_error(y_val, val_pred))
+
+# 4. Plot model-selection diagnostic
+plt.plot(degrees, train_errors, label="Training")
+plt.plot(degrees, val_errors, label="Validation")
+plt.xlabel("Polynomial degree")
+plt.ylabel("Mean squared error")
+plt.legend()
+plt.show()
 ~~~
 
-**Important:** The parameter gap=7 refers to seven **rows**, not seven days. For daily one-row-per-day data this coincides with seven days; otherwise calculate a time-aware embargo explicitly.
+**Challenges:** Increase sample size to 1,000; increase noise standard deviation from 0.25 to 0.5; repeat with different seeds; replace the single validation split with five-fold CV.
 
-### Mini-project: Run an error-analysis investigation
+**Expectations:** Training error often declines with complexity. Validation error may start rising once the model begins fitting noise. Exact curves depend on the sample and numerical conditioning.
 
-1. Choose a rider churn or fraud target and a concrete prediction timestamp.
-2. Draw the as-of feature and label windows.
-3. Compare shuffled, group-aware, and chronological validation, explaining which is deployable.
-4. Plot train and CV loss against training size.
-5. Create an error-slice table; identify one data change worth prioritizing.
+## 5.20 Things to memorize
 
-**Deliverable:** One page with leakage audit, learning curve, three high-impact error categories, and a go/no-go recommendation.
+| Concept | Meaning |
+|---|---|
+| Generalization | Performance on unseen, relevant data |
+| Bias | $E[\hat f(x)]-f(x)$ |
+| Variance | $E[(\hat f(x)-E[\hat f(x)])^2]$ |
+| Bias–variance decomposition | Expected squared error = bias² + variance + noise |
+| Generalization gap | $J_{\mathrm{val}}-J_{\mathrm{train}}$ |
+| Training | Learn parameters |
+| Validation | Select/tune models |
+| Test | Final held-out evaluation |
+| Data leakage | Inappropriate information at training/evaluation time |
 
-## 5.9 Interview practice
+**Remember:** High bias often suggests underfitting; a large train-validation gap often suggests high variance or mismatch. **Diagnose before changing algorithms.**
 
-**Q1. Why not tune on test data?** Each comparison overfits decisions to that test set and biases final performance estimates.
+## 5.21 Interview preparation
 
-**Q2. Validation loss rises but training loss falls as tree depth increases. What happened?** The model may be overfitting; check data leakage and variance before assuming depth is the only cause.
+Original interview-style questions, not attributed to a particular company.
 
-**Q3. When does collecting more examples help?** Primarily when limited representative training data contributes to high variance; more data does not automatically fix label error, high bias or covariate mismatch.
+1. **Bias versus variance?** Bias is systematic prediction deviation; variance is variation across fitted models on different samples.
+2. **Why can more data reduce variance?** The fitted model depends less on individual observations when representative data increases.
+3. **Train error 2%, validation 20%: what next?** Investigate overfitting, leakage and distribution mismatch; consider regularization or more data if high variance is the issue.
+4. **Why not tune on test data?** Repeated selection makes reported test performance optimistic.
+5. **Repeated rider rows: how to validate?** Match production with chronological or appropriate group-aware splits, correct feature timestamps and mature labels.
+6. **Can bias and variance both be high?** Yes; a model can miss true signal yet fit noisy idiosyncrasies.
+7. **Why might good AUC not deliver incremental bookings?** Ranking quality does not equal causal impact or net policy value.
+8. **More data or better features?** Inspect learning curves, generalization gaps and error slices first.
 
-**Q4. A random split yields AUC 0.91; chronological holdout yields 0.73. Which matters?** The chronological holdout if the actual deployment predicts future riders; audit leakage and distribution change.
+## 5.22 Knowledge checkpoint
 
-**Q5. What should you do if false negatives are concentrated among new riders?** Verify labels and as-of features; test cold-start features or segment-specific modeling, then measure business impact rather than merely aggregate AUC.
+Try answering before looking at the explanations.
 
-### Remember
+**1.** A model has 1% training error and 25% validation error on comparable data. What likely needs investigation?  
+**Answer:** Severe overfitting or high variance, alongside leakage and distribution issues.
 
-**High bias → underfit. High variance → overfit. Data mismatch → different distribution. Leakage → invalid evaluation.** The first job is *diagnosis*, not automatically trying a more sophisticated model.
+**2.** True mean is 10 and model predictions across equally likely training samples are 6, 8 and 10. What's squared bias?  
+**Answer:** Average is 8, bias is −2, squared bias is 4.
 
-### Transition to Lesson 06
+**3.** Both training and validation error are high and close to one another, while achievable error is much lower. What might help?  
+**Answer:** More expressive features/model or better optimization, rather than data volume alone.
 
-Once a meaningful validation set reveals a generalization gap, regularization gives us a systematic way to trade model flexibility for stability. [Next: Regularization →](Lesson06_Regularization.md)
+**4.** Predicting seven-day activation at signup: can next seven days' rides be a feature?  
+**Answer:** No. That is future information and target leakage.
+
+**5.** In five-fold CV, how often is each observation in validation?  
+**Answer:** Once.
+
+**6.** Training 2%, train-dev 3%, target validation 18%: what might be going wrong?  
+**Answer:** Target/source distribution mismatch.
+
+**7.** Squared bias 4, variance 3, noise 2: expected squared error?  
+**Answer:** 9.
+
+**8.** Which dataset chooses a tree's maximum depth?  
+**Answer:** Validation, not the untouched final test set.
 
 ---
-**Further reading:** [Andrew Ng's Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction) and [Machine Learning Yearning](https://www.deeplearning.ai/resources/machine-learning-yearning/). Original synthesis, not reproduced lecture material.
+
+## Next — Lesson 6: Regularization
+
+Lesson 4 taught us to minimize training loss. Lesson 5 showed that doing so aggressively can hurt generalization.
+
+So what if we **deliberately penalize complexity**?
+
+$$
+J(\theta)=\text{Prediction error}+\lambda\cdot\text{Complexity penalty}
+$$
+
+<img src="assets/lesson05_next_regularization.svg" width="700" alt="Flexible overfit curve compared with a smoother regularized curve through the same observations.">
+
+In [Lesson 6](Lesson06_Regularization.md), we'll study Ridge and Lasso regression, explain why L1 can produce sparse coefficients, and show how regularization trades a little training fit for potentially better future predictions.
+
+*This is a standalone, non-interactive Markdown adaptation of the complete 22-section lesson developed in chat. The interactive sliders, charts and quizzes are preserved as static explanations, plots, numerical examples and written checks.*
