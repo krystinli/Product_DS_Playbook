@@ -8,8 +8,8 @@ Check off each section as you finish it. Click any section title to jump directl
 
 - [x] [4.1 The three building blocks of machine learning](#41-the-three-building-blocks-of-machine-learning)
 - [x] [4.2 Let's train a tiny model from scratch](#42-lets-train-a-tiny-model-from-scratch)
-- [ ] [4.3 What is a loss function?](#43-what-is-a-loss-function)
-- [ ] [4.4 Visualizing the cost function](#44-visualizing-the-cost-function)
+- [x] [4.3 What is a loss function?](#43-what-is-a-loss-function)
+- [x] [4.4 Visualizing the cost function](#44-visualizing-the-cost-function)
 - [ ] [4.5 What is a gradient?](#45-what-is-a-gradient)
 - [ ] [4.6 Gradient descent: the learning algorithm](#46-gradient-descent-the-learning-algorithm)
 - [ ] [4.7 The learning rate](#47-the-learning-rate)
