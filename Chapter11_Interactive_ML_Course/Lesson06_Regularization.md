@@ -3,6 +3,31 @@
 > **Level:** Experienced Product/Decision DS · **Study:** 35–50 minutes + lab  
 > **Prerequisite:** [Lesson 05: Model validation](Lesson05_Model_Validation.md)
 
+## Start here — Why deliberately accepting training error can help
+
+<img src="assets/first_principles_06.svg" width="700" alt="Why deliberately accepting training error can help">
+
+Suppose two models predict the same riders. One uses a stable relationship between prior rides and future rides. The other also uses dozens of accidental patterns, such as arbitrary signup-day combinations. Both fit history well, but the second is more likely to fail tomorrow.
+
+Regularization adds a price for large coefficients. Think of the objective as two competing bills: prediction error and complexity. The optimizer must pay both.
+
+| Coefficients | L1 penalty before scaling | L2 penalty before scaling |
+|---|---:|---:|
+| (3, 4) | 7 | 25 |
+| (1, 2) | 3 | 5 |
+| (0, 2) | 2 | 4 |
+
+L1 adds absolute values; L2 adds squares. L2 penalizes very large weights especially strongly. L1 can produce exactly zero weights, which effectively removes those features. Neither guarantees the selected features are causal.
+
+Imagine a feature measured in dollars versus thousands of dollars. The coefficient must change by a factor of 1,000 to produce identical predictions. A penalty on the coefficient would then change even though the prediction rule is identical. This is why feature scaling matters.
+
+Start with no penalty, then increase it gradually. Training error generally rises as the penalty grows; validation error may initially fall and then rise. The best penalty is the one that works on held-out data, not the one that makes the smallest coefficients.
+
+**Check yourself:** If training and validation error are both high after increasing the penalty, what should you try? Reduce the penalty or improve model flexibility.
+
+---
+
+
 ## Connection from validation
 
 You now know how to detect overfitting: training error is low but validation error is substantially higher. Why does a flexible model fit the train set so well while generalizing poorly? Because training can exploit accidental patterns. **Regularization gives learning algorithms a preference for simpler parameter configurations.**
