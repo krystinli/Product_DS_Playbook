@@ -82,4 +82,6 @@ For deeper study, consult the original course itself:
 - Product use cases are **synthetic or conceptual**; no company-confidential user data is included.
 - Interview questions are **original interview-style practice**, not claimed to have appeared in any named employer's interview.
 
-**Next chapter connection:** [Chapter 10 — Offline Policy Evaluation](../Chapter10_OPE/) extends the policy-value concepts in Lesson 10.
+```
+Continue with Lesson X. Use the same comprehensive first-principles teaching style, with interactive visuals, mathematical derivations, worked examples and Product DS applications.
+```
