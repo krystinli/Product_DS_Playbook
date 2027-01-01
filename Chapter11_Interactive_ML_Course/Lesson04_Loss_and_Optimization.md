@@ -2,6 +2,30 @@
 
 **Machine Learning 101 · Mathematical foundations · 20–30 minutes**
 
+## Study progress checklist
+
+Check off each section as you finish it. Click any section title to jump directly to it. To save your progress, edit this Markdown file and commit the checkbox changes (`[ ]` → `[x]`).
+
+- [ ] [4.1 The three building blocks of machine learning](#41-the-three-building-blocks-of-machine-learning)
+- [ ] [4.2 Let's train a tiny model from scratch](#42-lets-train-a-tiny-model-from-scratch)
+- [ ] [4.3 What is a loss function?](#43-what-is-a-loss-function)
+- [ ] [4.4 Visualizing the cost function](#44-visualizing-the-cost-function)
+- [ ] [4.5 What is a gradient?](#45-what-is-a-gradient)
+- [ ] [4.6 Gradient descent: the learning algorithm](#46-gradient-descent-the-learning-algorithm)
+- [ ] [4.7 The learning rate](#47-the-learning-rate)
+- [ ] [4.8 What if we have multiple features?](#48-what-if-we-have-multiple-features)
+- [ ] [4.9 Why feature scaling matters](#49-why-feature-scaling-matters)
+- [ ] [4.10 How does logistic regression learn?](#410-how-does-logistic-regression-learn)
+- [ ] [4.11 Do we always need gradient descent?](#411-do-we-always-need-gradient-descent)
+- [ ] [4.12 What happens with millions of observations?](#412-what-happens-with-millions-of-observations)
+- [ ] [4.13 Convex versus non-convex optimization](#413-convex-versus-non-convex-optimization)
+- [ ] [4.14 Hands-on Python: implement gradient descent yourself](#414-hands-on-python-implement-gradient-descent-yourself)
+- [ ] [4.15 Things to memorize](#415-things-to-memorize)
+- [ ] [4.16 Interview preparation](#416-interview-preparation)
+- [ ] [4.17 Knowledge checkpoint](#417-knowledge-checkpoint)
+
+---
+
 In Lessons 2 and 3, we learned how linear regression predicts continuous outcomes and how logistic regression predicts probabilities.
 
 But we left one fundamental question unanswered: **How does a machine actually learn the best coefficients?**
